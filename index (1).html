@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trắc nghiệm Ngoại giao kinh tế</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--mute:#6b6f76;--line:#e3e1da;--acc:#1d4ed8;--ok:#15803d;--okbg:#e7f6ec;--bad:#b91c1c;--badbg:#fdecec;--sel:#eaf0ff}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2125;--ink:#e8e8e6;--mute:#9aa0a6;--line:#30343a;--acc:#7aa2ff;--ok:#5ad08a;--okbg:#18301f;--bad:#ff8a8a;--badbg:#3a1d1d;--sel:#1f2a44}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.why{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.why summary{cursor:pointer;font-weight:600}.why p{margin:6px 0}
+.modes.locked{opacity:.4;pointer-events:none;filter:grayscale(1)}
+.mode{cursor:pointer;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);font:inherit}
+.mode:hover{border-color:var(--acc)}.mode b{display:block;font-size:1.05rem;margin-bottom:4px}.mode span{color:var(--mute);font-size:.9rem}
+select,button{font:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--mute);font-size:.9rem}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}.bar>i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.qn{font-size:.85rem;color:var(--mute);margin-bottom:6px}.q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+.tag{display:inline-block;font-size:.75rem;background:var(--sel);color:var(--acc);padding:1px 8px;border-radius:20px;margin-left:6px;font-weight:600}
+.opt{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;color:var(--ink)}
+.opt .l{font-weight:700;min-width:1.2em}.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.sel{background:var(--sel);border-color:var(--acc)}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.ex{border-left:4px solid var(--ok);background:var(--okbg);padding:10px 14px;border-radius:8px;margin-top:10px}.ex.w{border-color:var(--bad);background:var(--badbg)}
+.nav{display:flex;justify-content:space-between;margin-top:16px;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:12px}
+.grid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 0;cursor:pointer;font-size:.85rem}
+.grid .a{background:var(--sel);border-color:var(--acc)}.grid .ok{background:var(--okbg);border-color:var(--ok)}.grid .bad{background:var(--badbg);border-color:var(--bad)}.grid .cur{outline:2px solid var(--acc)}
+.score{font-size:2.4rem;font-weight:800;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.hide{display:none}.muted{color:var(--mute)}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const DATA = {"chapters": ["Chương 1 – LÝ LUẬN VỀ NGKT", "Chương 2 – QUAN HỆ NGKT – NGCT – NGVH", "Chương 3 – ĐƯỜNG LỐI CỦA ĐẢNG VỀ NGKT", "Chương 4 – NQ 59 & VĂN BẢN NHÀ NƯỚC, CP, BNG", "Chương 5 – QUÁ TRÌNH PHÁT TRIỂN & VAI TRÒ NGKT VN", "Chương 6 – THÀNH TỰU, THÁCH THỨC, PHƯƠNG HƯỚNG", "Chương 7 – TỔ CHỨC BỘ MÁY NGKT", "Chương 8 – CQĐD, CÁC CHỦ THỂ KHÁC & CƠ CHẾ PHỐI HỢP", "Chương 9 – KỸ NĂNG NGHIÊN CỨU KINH TẾ", "Chương 10 – XÂY DỰNG QUAN HỆ & VẬN ĐỘNG HÀNH LANG", "Chương 11 – QUẢNG BÁ, XÚC TIẾN KTĐN", "Chương 12 – ĐÀM PHÁN & GIẢI QUYẾT TRANH CHẤP", "Chương 13 – NGKT CỦA MỸ, TRUNG QUỐC, SINGAPORE"], "qs": [{"n": 1, "ch": 0, "q": "Ngoại giao là nghệ thuật thực hiện quan hệ giữa các quốc gia, tổ chức quốc tế chủ yếu thông qua:", "o": ["Đàm phán, thương lượng", "Sức mạnh quân sự và răn đe", "Cấm vận và trừng phạt kinh tế", "Tuyên truyền văn hóa"], "multi": false, "a": ["A"], "e": "Định nghĩa: ngoại giao thực hiện quan hệ \"thông qua đàm phán, thương lượng\" nhằm hòa bình, hợp tác. B, C là công cụ cưỡng ép; D chỉ là một mảng của NGVH."}, {"n": 2, "ch": 0, "q": "Phương châm đối lập với ngoại giao trong quan hệ quốc tế là:", "o": ["Chiến tranh", "Hội nhập", "Viện trợ", "Thương mại"], "multi": false, "a": ["A"], "e": "Ngoại giao và chiến tranh là hai phương châm đối lập (hòa bình vs vũ lực), dù trong lịch sử thường hỗ trợ nhau."}, {"n": 3, "ch": 0, "q": "Nền ngoại giao toàn diện, hiện đại của Việt Nam gồm ba trụ cột:", "o": ["Đối ngoại Nhà nước, ngoại giao Chính phủ, ngoại giao nhân dân", "Đối ngoại Đảng, ngoại giao Nhà nước, đối ngoại nhân dân", "Đối ngoại Đảng, ngoại giao Chính phủ, đối ngoại nhân dân", "Ngoại giao chính trị, ngoại giao kinh tế, ngoại giao văn hóa"], "multi": false, "a": ["B"], "e": "Đúng thuật ngữ: **Đối ngoại** Đảng – **Ngoại giao** Nhà nước – **Đối ngoại** nhân dân. D là cách chia theo *lĩnh vực*, không phải *trụ cột chủ thể*."}, {"n": 4, "ch": 0, "q": "Ba trụ cột của nền ngoại giao toàn diện được nêu tại Đại hội nào và được nâng tầm tại Đại hội nào?", "o": ["ĐH X – ĐH XI", "ĐH XII – ĐH XIII", "ĐH XIII – ĐH XIV", "ĐH XI – ĐH XII"], "multi": false, "a": ["C"], "e": "Nêu tại ĐH XIII (1/2021), khẳng định, phát triển lên tầm cao mới tại ĐH XIV (1/2026)."}, {"n": 5, "ch": 0, "q": "Theo bài giảng, \"Ngoại giao kinh tế là gì?\" — những phương án nào đúng?", "o": ["Hoạt động quân sự nhằm bảo vệ chủ quyền", "Dùng ngoại giao để đạt mục tiêu kinh tế của quốc gia", "Hoạt động xuất nhập khẩu của quốc gia", "Dùng công cụ kinh tế để đạt mục tiêu, lợi ích của quốc gia"], "multi": true, "a": ["B", "D"], "e": "Thế giới có 2 cách hiểu: dùng NG đạt mục tiêu KT (B) và dùng KT làm phương tiện đạt mục tiêu QG (D). C là KTĐN, không phải NGKT."}, {"n": 6, "ch": 0, "q": "Khái niệm NGKT của Việt Nam là:", "o": ["Phát huy thế mạnh của ngoại giao để khai thác các mối quan hệ quốc tế, tạo thuận lợi cho phát triển kinh tế đất nước", "Hoạt động xúc tiến thương mại của Bộ Công Thương", "Toàn bộ hoạt động kinh tế của quốc gia với bên ngoài", "Dùng viện trợ để mở rộng ảnh hưởng chính trị"], "multi": false, "a": ["A"], "e": "Khái niệm của VN nhấn mạnh \"phát huy thế mạnh của ngoại giao\". C là định nghĩa KTĐN."}, {"n": 7, "ch": 0, "q": "Năm nào NGKT được tách bạch rõ với KTĐN và thống nhất gọi là \"ngoại giao kinh tế\"?", "o": ["1995", "1986", "2001", "2007"], "multi": false, "a": ["D"], "e": "Năm 2007 (gắn CT 01/CTBT 18/1/2007) – thống nhất tên gọi \"ngoại giao kinh tế\", thay cho \"ngoại giao làm/phục vụ kinh tế\"."}, {"n": 8, "ch": 0, "q": "Điểm khác biệt cơ bản giữa NGKT và kinh tế đối ngoại là:", "o": ["Hai khái niệm đồng nghĩa", "NGKT chỉ do doanh nghiệp thực hiện; KTĐN chỉ do Nhà nước thực hiện", "NGKT bao trùm KTĐN", "NGKT là bộ phận của ngoại giao, dùng kênh ngoại giao phục vụ phát triển KT; KTĐN là toàn bộ hoạt động KT của quốc gia với bên ngoài"], "multi": false, "a": ["D"], "e": "NGKT là bộ phận của NG; KTĐN là toàn bộ hoạt động KT đối ngoại. Hai khái niệm khác nhau nhưng có quan hệ hai chiều."}, {"n": 9, "ch": 0, "q": "Trong mối quan hệ NGKT – KTĐN, KTĐN có vai trò:", "o": ["Không có tác động tới ngoại giao", "Thay thế hoạt động của cơ quan đại diện", "Tạo nền tảng vật chất và sức mạnh kinh tế để gia tăng thế lực cho ngoại giao", "Tạo khung pháp lý cho ngoại giao"], "multi": false, "a": ["C"], "e": "NG tạo khung pháp lý, môi trường (D là vai trò của NG); KTĐN tạo nền tảng vật chất, sức mạnh cho NG."}, {"n": 10, "ch": 0, "q": "Việc cơ quan đại diện VN theo dõi chính sách CBAM, trợ cấp, kiểm soát xuất khẩu của các nước để báo cáo về nước thuộc nội dung NGKT nào?", "o": ["Huy động người Việt Nam ở nước ngoài", "Tham gia xây dựng thể chế kinh tế toàn cầu", "Nghiên cứu, dự báo, đề xuất", "Bảo vệ lợi ích doanh nghiệp ở nước ngoài"], "multi": false, "a": ["C"], "e": "Đây là ví dụ slide cho nội dung (10) \"Nghiên cứu, dự báo, đề xuất\"."}, {"n": 11, "ch": 1, "q": "Mối quan hệ giữa NGKT, NGCT và NGVH có đặc điểm:", "o": ["Hoạt động độc lập, không liên kết", "Chỉ mang tính hình thức", "Hữu cơ, tác động qua lại, hỗ trợ lẫn nhau", "Không có tác động qua lại"], "multi": false, "a": ["C"], "e": "Quan hệ hữu cơ, gắn bó, tác động qua lại, bổ sung nguồn lực."}, {"n": 12, "ch": 1, "q": "Nhận định nào SAI về quan hệ giữa ba lĩnh vực ngoại giao?", "o": ["Hiểu biết văn hóa giúp giảm rào cản, giải quyết tranh chấp", "Kinh tế là nền tảng vật chất, chính trị định hướng chiến lược, văn hóa là sức mạnh mềm kết nối", "Ba lĩnh vực gắn kết, thúc đẩy lẫn nhau", "NGKT có thể đạt hiệu quả cao nhất mà không cần hậu thuẫn từ quan hệ chính trị"], "multi": false, "a": ["D"], "e": "Sai vì NGCT tốt mới tạo cơ sở pháp lý, niềm tin cho NGKT; NGCT không hiệu quả thì NGKT bị ảnh hưởng tiêu cực."}, {"n": 13, "ch": 1, "q": "Nhật Bản là nhà tài trợ ODA lớn nhất của VN, từ đó hai bên xây dựng lòng tin và nâng quan hệ lên ĐTCLTD năm 2023. Ví dụ này minh họa:", "o": ["NGVH tạo nền tảng cho NGKT", "NGKT dùng để kiềm chế đối thủ", "NGKT thúc đẩy NGCT phát triển", "NGCT tạo niềm tin cho NGKT"], "multi": false, "a": ["C"], "e": "ODA, FDI của Nhật (KT) → xây lòng tin chính trị → nâng cấp quan hệ: chiều NGKT → NGCT."}, {"n": 14, "ch": 1, "q": "Kế hoạch Marshall và Sáng kiến Vành đai – Con đường là ví dụ về:", "o": ["NGKT được dùng để phòng ngừa xung đột", "NGKT tài trợ dự án chiến lược để mở rộng ảnh hưởng chính trị", "Trừng phạt theo Chương VII Hiến chương LHQ", "NGVH thúc đẩy NGKT"], "multi": false, "a": ["B"], "e": "Hai ví dụ slide cho \"NGKT phục vụ mục tiêu CT – tài trợ dự án chiến lược, mở rộng ảnh hưởng\"."}, {"n": 15, "ch": 1, "q": "Văn bản nào cho phép Hội đồng Bảo an áp đặt trừng phạt kinh tế với quốc gia đe dọa hòa bình?", "o": ["Chương VII Hiến chương LHQ", "Công ước Viên 1961", "Hiệp định GATT", "Chương VI Hiến chương LHQ"], "multi": false, "a": ["A"], "e": "Chương VII (hành động khi có đe dọa hòa bình) cho phép HĐBA trừng phạt (VD Triều Tiên, Iran). Chương VI là giải quyết tranh chấp hòa bình."}, {"n": 16, "ch": 1, "q": "Cộng đồng Than Thép châu Âu (1952) là ví dụ điển hình cho việc dùng NGKT để:", "o": ["Trừng phạt đối thủ", "Thu hút FDI", "Phòng ngừa xung đột", "Mở rộng ảnh hưởng văn hóa"], "multi": false, "a": ["C"], "e": "ECSC 1952 gắn kết KT Pháp – Đức… để ngăn chiến tranh trong tương lai."}, {"n": 17, "ch": 1, "q": "\"K-pop, ẩm thực Hàn Quốc tạo tình cảm, thúc đẩy đầu tư Hàn Quốc vào VN\" minh họa:", "o": ["NGKT tạo năng lực để quảng bá văn hóa", "NGCT định hướng NGKT", "NGVH là chất keo gắn kết, tạo nền tảng cho hợp tác kinh tế", "NGKT phòng ngừa xung đột"], "multi": false, "a": ["C"], "e": "Văn hóa đi trước tạo thiện cảm → kinh tế theo sau: NGVH là \"chất keo\"."}, {"n": 18, "ch": 1, "q": "Tại Tuần lễ Cấp cao APEC 2017, Việt Nam ký kết bao nhiêu thỏa thuận, với tổng trị giá khoảng bao nhiêu?", "o": ["46 thỏa thuận – 10 tỷ USD", "121 thỏa thuận – 50 tỷ USD", "2.100 thỏa thuận – 20 tỷ USD", "121 thỏa thuận – 20 tỷ USD"], "multi": false, "a": ["D"], "e": "APEC 2017: 121 thỏa thuận, MOU, hợp đồng – 20 tỷ USD; 46 là số cuộc gặp; 2.100 là số DN dự CEO Summit."}, {"n": 19, "ch": 2, "q": "Đại hội VI (1986) xác định trọng tâm của đường lối đổi mới là lĩnh vực:", "o": ["Văn hóa", "Khoa học – công nghệ", "Chính trị", "Kinh tế"], "multi": false, "a": ["D"], "e": "ĐH VI: đổi mới toàn diện, lấy đổi mới kinh tế làm trọng tâm."}, {"n": 20, "ch": 2, "q": "NQ Hội nghị TƯ 3 khóa VI nêu mở rộng quan hệ với các nước \"trên cơ sở cùng có lợi và không có điều kiện chính trị ràng buộc\" nhằm chủ yếu:", "o": ["Chỉ hợp tác với các nước XHCN", "Tách kinh tế khỏi chính trị", "Thu hút tối đa viện trợ không hoàn lại", "Bảo vệ độc lập, chủ quyền, không để bên ngoài can thiệp nội bộ, đồng thời bảo đảm lợi ích quốc gia"], "multi": false, "a": ["D"], "e": "\"Không điều kiện CT ràng buộc\" → bảo vệ độc lập, chủ quyền; \"cùng có lợi\" → bảo đảm lợi ích QG, hợp tác bình đẳng."}, {"n": 21, "ch": 2, "q": "Chủ trương \"đa phương hóa, đa dạng hóa quan hệ đối ngoại\" gắn với:", "o": ["Đại hội IX", "Đại hội VII (Hội nghị TƯ 3 khóa VII)", "Đại hội XII", "Đại hội VI"], "multi": false, "a": ["B"], "e": "HNTW 3 khóa VII đề ra chủ trương đa phương hóa, đa dạng hóa QHĐN."}, {"n": 22, "ch": 2, "q": "Chủ trương \"Chủ động hội nhập kinh tế quốc tế\" được đưa ra tại:", "o": ["ĐH X (2006)", "ĐH IX (2001)", "ĐH VIII (1996)", "ĐH XI (2011)"], "multi": false, "a": ["B"], "e": "ĐH IX (2001): \"chủ động hội nhập KTQT và khu vực\". ĐH VIII là \"nền KT mở\"; ĐH X thêm \"tích cực\"."}, {"n": 23, "ch": 2, "q": "Tại Đại hội XI (2011), Đảng đưa ra chủ trương:", "o": ["Chủ động và tích cực hội nhập quốc tế", "Chủ động hội nhập quốc tế", "Tích cực hội nhập kinh tế quốc tế", "Chủ động và tích cực hội nhập kinh tế quốc tế"], "multi": false, "a": ["A"], "e": "ĐH XI mở rộng từ \"hội nhập KTQT\" sang \"hội nhập quốc tế\" và giữ \"chủ động và tích cực\"."}, {"n": 24, "ch": 2, "q": "Đại hội nào lần đầu nhấn mạnh \"trọng tâm của ngoại giao là phục vụ phát triển kinh tế, lấy lợi ích quốc gia – dân tộc là mục tiêu cao nhất\"?", "o": ["ĐH XII", "ĐH X", "ĐH XI", "ĐH XIII"], "multi": false, "a": ["C"], "e": "ĐH XI: \"trọng tâm của ngoại giao là phục vụ phát triển kinh tế, lấy lợi ích QG–DT là mục tiêu cao nhất\"."}, {"n": 25, "ch": 2, "q": "Chủ trương \"hội nhập quốc tế toàn diện, sâu rộng, linh hoạt, hiệu quả\" được nêu tại:", "o": ["ĐH XI", "ĐH XIV", "ĐH XIII", "ĐH XII"], "multi": false, "a": ["C"], "e": "ĐH XIII (2021). ĐH XII là \"toàn diện, đồng bộ\"; ĐH XIV là \"trọng yếu, thường xuyên\"."}, {"n": 26, "ch": 2, "q": "Theo quan điểm của Đảng, quan hệ giữa độc lập tự chủ và hội nhập quốc tế là:", "o": ["Phải độc lập tự chủ hoàn toàn rồi mới hội nhập", "Hội nhập là điều kiện để tăng cường độc lập tự chủ", "Hội nhập làm phai mờ độc lập tự chủ", "Mâu thuẫn nhau"], "multi": false, "a": ["B"], "e": "Hội nhập giúp tăng sức mạnh, đa dạng đối tác → tăng cường độc lập tự chủ; hai mặt không mâu thuẫn."}, {"n": 27, "ch": 2, "q": "Văn bản lần đầu tiên xác định \"các CQĐD ngoại giao ở nước ngoài cần coi việc phục vụ xây dựng và phát triển kinh tế là một nhiệm vụ hàng đầu\" là:", "o": ["NQ 01-NQ/TW (1996)", "NQ 22-NQ/TW (2013)", "CT 41-CT/TW (2010)", "NQ 07-NQ/TW (2001)"], "multi": false, "a": ["D"], "e": "NQ 07-NQ/TW (27/11/2001) lần đầu yêu cầu CQĐD coi phục vụ phát triển KT là nhiệm vụ hàng đầu."}, {"n": 28, "ch": 2, "q": "Lần đầu tiên Ban Bí thư ban hành Chỉ thị riêng về ngoại giao kinh tế là:", "o": ["Chỉ thị 41-CT/TW ngày 15/4/2010", "Chỉ thị 46-CT/TW ngày 27/7/2010", "Chỉ thị 20-CT/TW ngày 18/1/2018", "Chỉ thị 15-CT/TW ngày 10/8/2022"], "multi": false, "a": ["A"], "e": "CT 41-CT/TW (15/4/2010) – chỉ thị riêng đầu tiên về NGKT. CT 15 (2022) là văn bản sau, định hướng đến 2030."}, {"n": 29, "ch": 3, "q": "Nghị quyết của Bộ Chính trị về hội nhập quốc tế trong tình hình mới là:", "o": ["NQ 59-NQ/TW ngày 24/1/2025", "NQ 36-NQ/TW ngày 26/3/2004", "NQ 50-NQ/TW ngày 20/8/2019", "NQ 07-NQ/TW ngày 27/11/2001"], "multi": false, "a": ["A"], "e": "NQ 59-NQ/TW (24/01/2025). NQ 07 là hội nhập KTQT (2001); NQ 36 là kiều bào; NQ 50 là ĐTNN."}, {"n": 30, "ch": 3, "q": "Theo NQ 59-NQ/TW, nội lực trong hội nhập quốc tế có vai trò:", "o": ["Hỗ trợ", "Đồng hành", "Quyết định", "Tạm thời"], "multi": false, "a": ["C"], "e": "Quan điểm 3 của NQ 59: nội lực có vai trò quyết định, ngoại lực là quan trọng."}, {"n": 31, "ch": 3, "q": "Theo NQ 59, chủ thể được xác định là \"trung tâm, chủ thể, động lực, lực lượng chủ công và đối tượng thụ hưởng chính\" của HNQT là:", "o": ["Người dân và doanh nghiệp", "Bộ Ngoại giao", "Doanh nghiệp nhà nước", "Các cơ quan đại diện"], "multi": false, "a": ["A"], "e": "Quan điểm 2: người dân và DN là trung tâm, chủ thể, động lực, lực lượng chủ công, đối tượng thụ hưởng."}, {"n": 32, "ch": 3, "q": "Quan điểm của NQ 59 về sự chuyển đổi vai trò của VN trong cộng đồng quốc tế là:", "o": ["Từ \"hội nhập\" sang \"tự lực hoàn toàn\"", "Từ \"chủ động đóng góp\" sang \"tham gia\"", "Từ \"xin nhận, gia nhập, tham gia\" sang \"chủ động đóng góp, xây dựng, định hình\"", "Từ \"đối tác\" sang \"đồng minh\""], "multi": false, "a": ["C"], "e": "Quan điểm 4: chuyển từ \"xin nhận, gia nhập, tham gia\" sang \"chủ động đóng góp, xây dựng, định hình\"."}, {"n": 33, "ch": 3, "q": "Theo NQ 59, VN hiện có quan hệ kinh tế – thương mại với bao nhiêu quốc gia, vùng lãnh thổ và mạng lưới bao nhiêu FTA?", "o": ["193 – 15 FTA", "230 – 20 FTA (17 có hiệu lực)", "193 – 20 FTA", "230 – 17 FTA (15 có hiệu lực)"], "multi": false, "a": ["B"], "e": "230 QG, vùng LT (gần 90% GDP TG); 20 FTA, 17 có hiệu lực. 193 là số nước có quan hệ ngoại giao (thành viên LHQ)."}, {"n": 34, "ch": 3, "q": "Văn bản pháp lý ĐẦU TIÊN quy định nhiệm vụ NGKT cụ thể cho cơ quan đại diện là:", "o": ["Luật CQĐD 33/2009/QH12", "Nghị định 08/2003/NĐ-CP", "Quyết định 195/2003/QĐ-TTg", "Pháp lệnh CQĐD 1993"], "multi": false, "a": ["B"], "e": "NĐ 08/2003/NĐ-CP. Pháp lệnh 1993 là *pháp lệnh đầu tiên* về tổ chức, chức năng CQĐD nói chung, chưa cụ thể nhiệm vụ NGKT."}, {"n": 35, "ch": 3, "q": "Quỹ hỗ trợ các hoạt động ngoại giao phục vụ kinh tế (QĐ 195/2003/QĐ-TTg) hiện nay:", "o": ["Được chuyển giao cho Bộ Công Thương", "Đã bị bãi bỏ bởi QĐ 35/2021/QĐ-TTg; kinh phí NGKT do BNG trực tiếp quản lý, phối hợp Bộ Tài chính", "Được thay bằng Quỹ ODA", "Vẫn hoạt động và được tăng vốn"], "multi": false, "a": ["B"], "e": "QĐ 195/2003 bị bãi bỏ bởi QĐ 35/2021/QĐ-TTg (24/11/2021); nay BNG trực tiếp quản lý kinh phí NGKT, phối hợp Bộ Tài chính (NĐ 306/2026)."}, {"n": 36, "ch": 3, "q": "Nghị định hiện hành quy định chức năng, nhiệm vụ, cơ cấu tổ chức của Bộ Ngoại giao (hiệu lực 03/8/2026) là:", "o": ["NĐ 26/2017/NĐ-CP", "NĐ 306/2026/NĐ-CP", "NĐ 81/2022/NĐ-CP", "NĐ 28/2025/NĐ-CP"], "multi": false, "a": ["B"], "e": "NĐ 306/2026/NĐ-CP thay NĐ 28/2025/NĐ-CP, hiệu lực 03/8/2026."}, {"n": 37, "ch": 3, "q": "NQ 21/NQ-CP (20/2/2023) ban hành Chương trình hành động của Chính phủ nhằm thực hiện:", "o": ["CT 15-CT/TW", "NQ 22-NQ/TW", "CT 41-CT/TW", "NQ 59-NQ/TW"], "multi": false, "a": ["A"], "e": "NQ 21/NQ-CP thực hiện CT 15-CT/TW. NQ 153/NQ-CP (2025) mới là chương trình thực hiện NQ 59."}, {"n": 38, "ch": 3, "q": "\"Đan xen lợi ích trong quan hệ kinh tế\" có tác dụng chủ yếu là:", "o": ["Khiến các bên hạn chế xung đột, đối đầu vì sẽ gây thiệt hại cho chính mình", "Tăng phụ thuộc một chiều vào một nước lớn", "Làm các bên dễ dàng tách rời khi có mâu thuẫn", "Giảm thu hút FDI"], "multi": false, "a": ["A"], "e": "Lợi ích gắn chặt khiến tách rời tốn kém → các bên tự kiềm chế xung đột; giúp VN giảm nguy cơ bị cô lập."}, {"n": 39, "ch": 3, "q": "Chỉ thị 01/CTBT ngày 18/1/2007 của Bộ trưởng BNG có ý nghĩa:", "o": ["Thành lập Ban Chỉ đạo Trung ương về đối ngoại", "Phê chuẩn việc gia nhập WTO", "Thành lập Vụ Kinh tế BNG", "Bước ngoặt thống nhất nhận thức, khái niệm NGKT chính thức được sử dụng rộng rãi"], "multi": false, "a": ["D"], "e": "CT 01/CTBT 2007 là bước ngoặt thống nhất nhận thức; NGKT trở thành một trọng tâm cùng NGCT, NGVH. Vụ KT thành lập năm 1974."}, {"n": 40, "ch": 3, "q": "Phương châm \"Tham mưu – Triển khai – Đồng hành – Khởi xướng – Liên kết sâu rộng\" thuộc văn bản:", "o": ["CT 03/CTBT năm 2017", "CT 03/CTBT năm 2014", "CT 01/CTBT năm 2007", "NQ 153/NQ-CP năm 2025"], "multi": false, "a": ["A"], "e": "CT 03/CTBT ngày 22/3/2017 (NGKT vì phát triển bền vững 2017–2020). CT 03/CTBT 2014 có \"5 nhóm giải pháp\"."}, {"n": 41, "ch": 4, "q": "Năm nào NGKT, từ chỗ chỉ là nhận thức, chính thức được xác định là nhiệm vụ của ngành ngoại giao (thành lập Vụ Kinh tế BNG)?", "o": ["1972", "1970", "1974", "1986"], "multi": false, "a": ["C"], "e": "1974: Hội đồng CP lập Vụ Kinh tế BNG → NGKT chính thức là nhiệm vụ ngành. 1970: Tổ KT; 1972: HNNG 10."}, {"n": 42, "ch": 4, "q": "Trong giai đoạn 1970–1986, nội dung chủ yếu của NGKT là:", "o": ["Tham gia WTO", "Đàm phán FTA thế hệ mới", "Xin viện trợ", "Thu hút FDI"], "multi": false, "a": ["C"], "e": "Giai đoạn 1970–1986, NGKT bao hàm trong KTĐN, chủ yếu xin viện trợ, kết quả hạn chế."}, {"n": 43, "ch": 4, "q": "Đặc điểm \"ngoại giao không làm thay, không dẫm chân lên các bộ khác – đồng hành, tạo môi trường thuận lợi\" gắn với giai đoạn:", "o": ["1986–1996", "2007 – nay", "1996–2006", "1970–1986"], "multi": false, "a": ["C"], "e": "Đặc điểm của giai đoạn 1996–2006 (\"không làm thay\" → đồng hành)."}, {"n": 44, "ch": 4, "q": "Việt Nam hội nhập kinh tế quốc tế sâu rộng từ năm 2007 vì:", "o": ["Gia nhập WTO", "Gia nhập ASEAN", "Gia nhập APEC", "Ký EVFTA"], "multi": false, "a": ["A"], "e": "Gia nhập WTO (11/1/2007) mở ra giai đoạn cam kết sâu rộng về TM, ĐT, dịch vụ. ASEAN 1995, APEC 1998, EVFTA 2020."}, {"n": 45, "ch": 4, "q": "Nghị quyết 13 của Bộ Chính trị (5/1988) gắn với vai trò nào của NGKT?", "o": ["Triển khai, đôn đốc", "Đào tạo cán bộ", "Mở đường về chính sách, chiến lược", "Đồng hành, hỗ trợ doanh nghiệp"], "multi": false, "a": ["C"], "e": "NQ 13 (5/1988) chuyển từ đối đầu sang đấu tranh và hợp tác cùng tồn tại hòa bình – ví dụ \"mở đường về CS, chiến lược\" (BT Nguyễn Cơ Thạch)."}, {"n": 46, "ch": 4, "q": "Khu công nghiệp VSIP đầu tiên được thành lập năm 1996 tại:", "o": ["Hải Phòng", "Bình Dương", "Đồng Nai", "Bắc Ninh"], "multi": false, "a": ["B"], "e": "VSIP đầu tiên tại Bình Dương năm 1996."}, {"n": 47, "ch": 4, "q": "\"Hỗ trợ doanh nghiệp thẩm tra đối tác về quy chế pháp lý, uy tín, khả năng tài chính, công nghệ\" thuộc vai trò:", "o": ["Đồng hành, hỗ trợ", "Đào tạo", "Mở đường", "Tham mưu"], "multi": false, "a": ["A"], "e": "Thẩm tra đối tác là nội dung của vai trò đồng hành, hỗ trợ."}, {"n": 48, "ch": 4, "q": "Ý nghĩa của NGKT đối với an ninh kinh tế quốc gia là:", "o": ["Phụ thuộc vào viện trợ của một nước lớn", "Xây hàng rào quân sự quanh khu công nghiệp", "Đóng cửa biên giới khi có biến động", "Đa dạng hóa thị trường, tránh lệ thuộc một thị trường, nâng tự chủ và sức chống chịu"], "multi": false, "a": ["D"], "e": "Đa dạng hóa thị trường để tránh lệ thuộc → nâng tự chủ, sức chống chịu."}, {"n": 49, "ch": 5, "q": "Tính đến tháng 12/2026, VN có bao nhiêu đối tác chiến lược toàn diện và đối tác gần nhất là:", "o": ["15 – Liên minh châu Âu", "30 – Đan Mạch", "16 – Đan Mạch", "16 – Canada"], "multi": false, "a": ["C"], "e": "Đan Mạch là ĐTCLTD thứ 16 (20/10/2026, chuyến thăm cấp Nhà nước của TBT, CTN Tô Lâm, dịp 55 năm quan hệ). A là số liệu cũ (EU thứ 15, 29/01/2026). Canada (9/2026) là *đối tác chiến lược*, không phải ĐTCLTD. 30 là số đối tác chiến lược các loại trên slide, không phải số ĐTCLTD."}, {"n": 50, "ch": 5, "q": "Hiệp định Thương mại song phương Việt – Mỹ (BTA) được ký ngày:", "o": ["11/7/1995", "1/8/2020", "11/1/2007", "13/7/2000"], "multi": false, "a": ["D"], "e": "BTA ký 13/7/2000 – \"đột phá khẩu\" vào thị trường Mỹ. 11/7/1995: bình thường hóa; 11/1/2007: vào WTO; 1/8/2020: EVFTA hiệu lực."}, {"n": 51, "ch": 5, "q": "EVFTA có hiệu lực từ 8/2020 cam kết loại bỏ thuế quan đối với khoảng:", "o": ["85% dòng thuế", "100% dòng thuế ngay lập tức", "65% dòng thuế", "gần 99% dòng thuế theo lộ trình"], "multi": false, "a": ["D"], "e": "EVFTA xóa thuế gần 99% số dòng thuế theo lộ trình."}, {"n": 52, "ch": 5, "q": "Thách thức \"số lượng hiệp định, MOU ký kết rất lớn nhưng hiện thực hóa thành dự án, dòng vốn còn khiêm tốn\" là thách thức về:", "o": ["Cạnh tranh địa chính trị", "Kinh phí NGKT", "Năng lực cạnh tranh nội tại", "Hiệu quả thực thi thỏa thuận"], "multi": false, "a": ["D"], "e": "Ký nhiều nhưng thực hiện ít → thách thức về hiệu quả thực thi thỏa thuận."}, {"n": 53, "ch": 5, "q": "Thách thức lớn nhất đối với NGKT trong bối cảnh cạnh tranh chiến lược giữa các nước lớn là:", "o": ["Suy giảm thương mại truyền thống", "Nguy cơ bị cuốn vào rủi ro phân tách kinh tế và bảo hộ mậu dịch", "Thiếu nhân lực biết ngoại ngữ", "DN yếu về năng lực xuất khẩu"], "multi": false, "a": ["B"], "e": "Trong cạnh tranh nước lớn, nguy cơ lớn nhất là bị cuốn vào phân tách KT, bảo hộ mậu dịch."}, {"n": 54, "ch": 5, "q": "\"Kỷ nguyên vươn mình của dân tộc\" chính thức bắt đầu từ:", "o": ["NQ 59-NQ/TW năm 2025", "Năm 1986", "Năm 2007", "Đại hội XIV của Đảng (1/2026)"], "multi": false, "a": ["D"], "e": "Kỷ nguyên vươn mình chính thức bắt đầu từ ĐH XIV (1/2026)."}, {"n": 55, "ch": 5, "q": "Mốc 2030 và 2045 trong mục tiêu phát triển của VN có ý nghĩa:", "o": ["100 năm thành lập nước – 100 năm thành lập Đảng", "100 năm thành lập Đảng – 100 năm thành lập nước", "50 năm thống nhất – 100 năm thành lập Đảng", "30 năm gia nhập WTO – 50 năm Đổi mới"], "multi": false, "a": ["B"], "e": "2030 = 100 năm thành lập Đảng (1930); 2045 = 100 năm thành lập nước (1945)."}, {"n": 56, "ch": 5, "q": "Nội hàm NGKT trong kỷ nguyên mới KHÔNG bao gồm:", "o": ["Chuyển từ \"tham gia, gia nhập\" sang \"xây dựng, định hình\"", "Chuyển từ \"lượng\" sang \"chất\", từ thu hút sang kiến tạo", "Chuyển trọng tâm từ kinh tế sang chính trị – quân sự", "Chuyển từ xin nhận sang chủ động đóng góp"], "multi": false, "a": ["C"], "e": "Nội hàm mới gồm A, B, D; NGKT được xác định là trọng tâm, không chuyển sang chính trị – quân sự."}, {"n": 57, "ch": 6, "q": "Ban Chỉ đạo Trung ương về đối ngoại và hội nhập quốc tế được thành lập theo:", "o": ["QĐ 31/1998/QĐ-TTg", "QĐ 198-QĐ/TW (10/6/2026)", "NQ 06-NQ/TW (19/5/2026)", "QĐ 596/QĐ-TTg (2014)"], "multi": false, "a": ["B"], "e": "QĐ 198-QĐ/TW (10/6/2026). QĐ 596/2014 lập Ban Chỉ đạo QG về HNQT; QĐ 31/1998 lập Ủy ban QG về Hợp tác KTQT; NQ 06 là nghị quyết triển khai đường lối."}, {"n": 58, "ch": 6, "q": "Trưởng Ban Chỉ đạo Trung ương về đối ngoại và hội nhập quốc tế là:", "o": ["Thủ tướng Chính phủ", "Bộ trưởng Ngoại giao", "Chủ tịch Quốc hội", "Tổng Bí thư, Chủ tịch nước"], "multi": false, "a": ["D"], "e": "TBT, CTN Tô Lâm làm Trưởng ban; Thủ tướng là Phó Trưởng ban Thường trực."}, {"n": 59, "ch": 6, "q": "Cơ quan Thường trực của Ban Chỉ đạo Trung ương về đối ngoại và HNQT là:", "o": ["Đảng ủy Bộ Ngoại giao", "Bộ Công Thương", "Văn phòng Trung ương Đảng", "Văn phòng Chính phủ"], "multi": false, "a": ["A"], "e": "Đảng ủy Bộ Ngoại giao là Cơ quan Thường trực: tham mưu, tổng hợp, điều phối, đôn đốc."}, {"n": 60, "ch": 6, "q": "Nghị quyết 06-NQ/TW ngày 19/5/2026 của Bộ Chính trị đề cập nội dung:", "o": ["Triển khai đường lối đối ngoại của Đại hội XIV", "Phát triển kinh tế tư nhân", "Đột phá khoa học, công nghệ và chuyển đổi số", "Hội nhập quốc tế trong tình hình mới"], "multi": false, "a": ["A"], "e": "NQ 06-NQ/TW triển khai đường lối đối ngoại ĐH XIV. D là NQ 59."}, {"n": 61, "ch": 6, "q": "Người có thẩm quyền bổ nhiệm, triệu hồi Đại sứ đặc mệnh toàn quyền của VN là:", "o": ["Chủ tịch nước", "Thủ tướng Chính phủ", "Bộ trưởng Ngoại giao", "Chủ tịch Quốc hội"], "multi": false, "a": ["A"], "e": "Chủ tịch nước quyết định bổ nhiệm, triệu hồi Đại sứ, tiếp nhận Đại sứ nước ngoài."}, {"n": 62, "ch": 6, "q": "Trong Bộ Ngoại giao, đơn vị được giao làm nòng cốt tham mưu chiến lược về NGKT và công nghệ là:", "o": ["Vụ Ngoại giao kinh tế", "Cục Ngoại vụ và Ngoại giao văn hóa", "Vụ Luật pháp và Điều ước quốc tế", "Vụ Chính sách đối ngoại"], "multi": false, "a": ["A"], "e": "Vụ NGKT là đơn vị nòng cốt tham mưu chiến lược về NGKT và công nghệ; các vụ khu vực phối hợp."}, {"n": 63, "ch": 6, "q": "Theo NĐ 306/2026/NĐ-CP, cơ cấu tổ chức Bộ Ngoại giao gồm:", "o": ["24 đơn vị", "30 đơn vị", "21 đơn vị", "17 đơn vị"], "multi": false, "a": ["A"], "e": "24 đơn vị (21 tổ chức hành chính, 2 đơn vị sự nghiệp, các CQĐD)."}, {"n": 64, "ch": 6, "q": "Ban chỉ đạo NGKT của Bộ Ngoại giao do ai làm Trưởng ban?", "o": ["Vụ trưởng Vụ NGKT", "Một Thứ trưởng Ngoại giao", "Bộ trưởng Ngoại giao", "Phó Thủ tướng"], "multi": false, "a": ["B"], "e": "Bộ trưởng thành lập Ban chỉ đạo NGKT do 01 Thứ trưởng làm trưởng ban."}, {"n": 65, "ch": 7, "q": "Hiện nay VN có khoảng bao nhiêu đại sứ quán và tổng lãnh sự quán ở nước ngoài?", "o": ["67 ĐSQ – 30 TLSQ", "67 ĐSQ – 22 TLSQ", "90 ĐSQ – 22 TLSQ", "193 ĐSQ – 22 TLSQ"], "multi": false, "a": ["B"], "e": "Hơn 90 CQĐD: 67 ĐSQ, 22 TLSQ, cùng các phái đoàn thường trực."}, {"n": 66, "ch": 7, "q": "Thương vụ tại đại sứ quán nhận chỉ đạo chuyên môn từ đâu?", "o": ["Từ Văn phòng Chính phủ", "Hoàn toàn độc lập với Đại sứ", "Chỉ từ Đại sứ, không liên quan Bộ chủ quản", "Từ Bộ chủ quản (Bộ Công Thương) nhưng vẫn phải xin ý kiến Đại sứ"], "multi": false, "a": ["D"], "e": "Bảo đảm thống nhất quản lý: chuyên môn theo bộ chủ quản nhưng Đại sứ chỉ đạo chung, điều phối."}, {"n": 67, "ch": 7, "q": "Cơ quan đầu mối giúp Chính phủ tham gia giải quyết tranh chấp về áp dụng biện pháp quản lý ngoại thương là:", "o": ["Bộ Tư pháp", "Bộ Ngoại giao", "Bộ Tài chính", "Bộ Công Thương"], "multi": false, "a": ["D"], "e": "Bộ Công Thương là đầu mối giúp CP giải quyết tranh chấp về biện pháp quản lý ngoại thương (VD vụ cá tra 2025 do Bộ Công Thương ký với USTR)."}, {"n": 68, "ch": 7, "q": "Cơ quan Thường trực Ban Chỉ đạo Trung ương về phát triển KH-CN, đổi mới sáng tạo và chuyển đổi số (Ban Chỉ đạo 57) là:", "o": ["Bộ Công an", "Bộ Quốc phòng", "Bộ Ngoại giao", "Bộ Khoa học và Công nghệ"], "multi": false, "a": ["A"], "e": "Bộ Công an là Cơ quan Thường trực Ban Chỉ đạo 57, gắn công nghệ với an ninh mạng, dữ liệu."}, {"n": 69, "ch": 7, "q": "Hợp tác về trí tuệ nhân tạo và tính toán lượng tử thuộc các nhóm nào theo QĐ 21/2026/QĐ-TTg?", "o": ["Robot và tự động hóa; an ninh mạng và lượng tử", "Cùng thuộc nhóm công nghệ số", "Công nghệ số; công nghệ an ninh mạng và lượng tử", "Công nghệ số; công nghệ chip bán dẫn"], "multi": false, "a": ["C"], "e": "AI thuộc nhóm 1 (công nghệ số); lượng tử thuộc nhóm 7 (an ninh mạng và lượng tử)."}, {"n": 70, "ch": 7, "q": "Nhóm công nghệ chiến lược được bổ sung mới trong QĐ 21/2026/QĐ-TTg so với danh mục năm 2025 là:", "o": ["Công nghệ sinh học", "Công nghệ số", "Công nghệ chip bán dẫn", "Công nghệ đường sắt tốc độ cao và đường sắt đô thị"], "multi": false, "a": ["D"], "e": "Đường sắt tốc độ cao và đường sắt đô thị là nhóm bổ sung mới so với QĐ 1131/2025."}, {"n": 71, "ch": 7, "q": "Khi Bộ Ngoại giao điều phối một dự án hợp tác, nhận định nào đúng?", "o": ["BNG thay thế bộ chuyên ngành quyết định đầu tư", "Điều phối không thay thế quản lý chuyên ngành, thẩm quyền quyết định đầu tư hay trách nhiệm thực hiện dự án", "BNG chỉ đưa tin về lễ ký kết", "BNG chịu trách nhiệm thực hiện dự án"], "multi": false, "a": ["B"], "e": "Lưu ý quan trọng trên slide: điều phối không thay thế quản lý chuyên ngành, thẩm quyền đầu tư, trách nhiệm thực hiện."}, {"n": 72, "ch": 7, "q": "Hằng năm, các CQĐD đăng ký Kế hoạch công tác NGKT với:", "o": ["Quốc hội", "Ban Chỉ đạo NGKT của Bộ Ngoại giao", "Bộ Công Thương", "Văn phòng Chính phủ"], "multi": false, "a": ["B"], "e": "CQĐD đăng ký Kế hoạch công tác NGKT với Ban Chỉ đạo NGKT của BNG hằng năm."}, {"n": 73, "ch": 7, "q": "Sau khi ký thỏa thuận hợp tác công nghệ, chỉ tiêu nào phản ánh rõ nhất kết quả thực chất của NGKT?", "o": ["Số cuộc gặp với đối tác nước ngoài", "Số tin, bài đưa về lễ ký kết", "Số biên bản ghi nhớ đã ký", "Dự án được triển khai, nhân lực được đào tạo, công nghệ được tiếp nhận"], "multi": false, "a": ["D"], "e": "Hiệu quả thực chất đo bằng kết quả triển khai, không phải số cuộc gặp, MOU hay tin bài."}, {"n": 74, "ch": 7, "q": "Ý nghĩa pháp lý quan trọng của việc VN gia nhập WTO là:", "o": ["Được công nhận ngay là nền kinh tế thị trường", "Tiếp cận hệ thống thương mại dựa trên luật lệ và sử dụng cơ chế giải quyết tranh chấp của WTO", "Được miễn mọi thuế nhập khẩu", "Không còn bị kiện chống bán phá giá"], "multi": false, "a": ["B"], "e": "Lợi ích pháp lý: hệ thống TM dựa trên luật lệ + cơ chế giải quyết tranh chấp WTO (VN dùng trong vụ cá tra 2018). VN vẫn có thể bị kiện chống bán phá giá và chưa được Mỹ công nhận MES."}, {"n": 75, "ch": 8, "q": "Báo cáo \"Tiềm năng xuất khẩu nông sản VN sang thị trường châu Phi\" thuộc loại:", "o": ["Báo cáo phúc đáp", "Tham luận", "Báo cáo nghiên cứu thị trường", "Báo cáo sự kiện"], "multi": false, "a": ["C"], "e": "Ví dụ slide cho báo cáo nghiên cứu thị trường."}, {"n": 76, "ch": 8, "q": "Báo cáo về việc \"Mỹ tăng thuế đối với hàng nhập khẩu\" thuộc loại:", "o": ["Báo cáo chuyên đề dài hạn", "Báo cáo nghiên cứu thị trường", "Báo cáo tổng hợp", "Báo cáo sự kiện/biến động/động thái"], "multi": false, "a": ["D"], "e": "Ví dụ slide cho báo cáo sự kiện/biến động/động thái."}, {"n": 77, "ch": 8, "q": "Yêu cầu nào KHÔNG phải là yêu cầu của một báo cáo/tham luận NGKT?", "o": ["Gắn phân tích, nhận định với kiến nghị", "Càng dài, càng nhiều số liệu càng tốt, không cần kiến nghị", "Ngắn gọn, súc tích, đi thẳng vào vấn đề", "Dựa trên dữ liệu chuẩn xác, cập nhật"], "multi": false, "a": ["B"], "e": "Trái với yêu cầu ngắn gọn, súc tích và gắn phân tích với kiến nghị."}, {"n": 78, "ch": 8, "q": "Trong báo cáo đánh giá một sự kiện KTTG, phần nào yêu cầu so sánh với sự kiện tương tự trong quá khứ?", "o": ["Danh sách địa chỉ", "Phụ lục", "Tình hình", "Tiền lệ lịch sử – điểm mới, điểm khác"], "multi": false, "a": ["D"], "e": "Phần (b) của báo cáo sự kiện: đã có sự kiện tương tự chưa, điểm mới, điểm khác."}, {"n": 79, "ch": 8, "q": "Bước đầu tiên khi tiến hành viết báo cáo, tham luận kinh tế là:", "o": ["Xây dựng hồ sơ tư liệu", "Xác định đối tượng phục vụ", "Viết báo cáo ngay", "Lập phụ lục"], "multi": false, "a": ["B"], "e": "5 bước: đối tượng phục vụ → loại văn bản → kế hoạch nội dung → hồ sơ tư liệu → viết."}, {"n": 80, "ch": 8, "q": "Khi trình bày tham luận kinh tế tại sở tại, điều nên TRÁNH là:", "o": ["Giao tiếp bằng mắt", "Đọc nguyên văn bản", "Nêu lợi thế so sánh của VN", "Minh họa bằng biểu đồ"], "multi": false, "a": ["B"], "e": "Kỹ năng trình bày: nên tránh đọc nguyên văn bản; kết hợp giao tiếp mắt, minh họa."}, {"n": 81, "ch": 9, "q": "Đặc điểm phân biệt vận động hành lang với xây dựng quan hệ là:", "o": ["Vận động hành lang chỉ tiến hành với bạn bè thân", "Vận động hành lang mang tính lâu dài, không có mục đích cụ thể", "Vận động hành lang có mục đích xác định từ đầu, thực hiện trong thời gian nhất định, có khi phải tiếp cận đối tượng chưa quen", "Hai hoạt động hoàn toàn giống nhau"], "multi": false, "a": ["C"], "e": "Vận động hành lang: mục đích ngắn hạn, xác định từ đầu, cần tiếp cận nhanh, có khi đối tượng chưa quen. B là đặc điểm của xây dựng quan hệ."}, {"n": 82, "ch": 9, "q": "Nhận định nào đúng về xây dựng quan hệ?", "o": ["Chỉ xây dựng với nguyên thủ quốc gia", "Không phải đến lúc cần thông tin hay hỗ trợ mới xây dựng quan hệ", "Chỉ cần xây dựng khi cần thông tin hoặc cần hỗ trợ", "Không cần duy trì sau khi đạt mục đích"], "multi": false, "a": ["B"], "e": "Định nghĩa trên slide: \"Không phải đến lúc cần thông tin hay hỗ trợ mới xây dựng quan hệ\"."}, {"n": 83, "ch": 9, "q": "Khi lựa chọn đối tượng xây dựng quan hệ, cán bộ nên chọn người:", "o": ["Đồng cấp hoặc trên/dưới một cấp, tránh ấn tượng \"chơi trội\"", "Bất kỳ ai, không cần quan tâm cấp bậc", "Có cấp bậc cao hơn mình nhiều cấp để \"đi tắt\"", "Chỉ người cấp thấp nhất"], "multi": false, "a": ["A"], "e": "Chọn người đồng cấp hoặc trên/dưới 1 cấp để tránh ấn tượng \"chơi trội\"."}, {"n": 84, "ch": 9, "q": "Nguyên tắc \"có đi có lại\" trong xây dựng quan hệ có nghĩa:", "o": ["Muốn có thông tin giá trị thì phải chuẩn bị cung cấp, trong phạm vi được phép, thông tin mà đối tác quan tâm", "Không bao giờ chia sẻ thông tin", "Phải tặng quà có giá trị lớn", "Chỉ cung cấp thông tin sau khi đối tác đã giúp ta"], "multi": false, "a": ["A"], "e": "Quan hệ hai chiều: muốn nhận thông tin giá trị phải chuẩn bị cung cấp thông tin (trong phạm vi được phép)."}, {"n": 85, "ch": 9, "q": "Bước cuối cùng trong quy trình 4 bước xây dựng quan hệ là:", "o": ["Lập hồ sơ đối tượng", "Mời dự Quốc khánh", "Duy trì quan hệ", "Chuyển giao quan hệ"], "multi": false, "a": ["D"], "e": "4 bước: Lựa chọn – Xây dựng, phát triển – Duy trì – Chuyển giao quan hệ."}, {"n": 86, "ch": 9, "q": "Nếu đối tượng cần vận động hành lang có cấp bậc cao hơn cán bộ, cách làm phù hợp là:", "o": ["Kiến nghị Trưởng CQĐD hoặc cán bộ cấp tương đương tiếp xúc, cán bộ phụ trách đi theo nắm tình hình", "Gửi thư nặc danh", "Bỏ qua đối tượng đó", "Cán bộ tự tiếp cận trực tiếp"], "multi": false, "a": ["A"], "e": "Với đối tượng cấp cao hơn: kiến nghị Trưởng CQĐD hoặc cán bộ tương đương tiếp xúc."}, {"n": 87, "ch": 9, "q": "Khi gặp đối tượng vận động hành lang, trình tự đưa ra phương án nên là:", "o": ["Đưa phương án thấp trước, nếu được thì nâng lên", "Đưa phương án cao trước, nếu không đạt mới đưa phương án thấp hơn", "Không đưa phương án nào, chờ đối tác đề xuất", "Đưa tất cả phương án cùng lúc"], "multi": false, "a": ["B"], "e": "Đưa phương án cao trước, không đạt mới đưa phương án thấp hơn (đã được cấp có thẩm quyền duyệt)."}, {"n": 88, "ch": 9, "q": "Trong vụ cá tra, basa, ngày 17/1/2025 kết quả đạt được là:", "o": ["Mỹ bãi bỏ thuế chống bán phá giá với toàn ngành cá tra VN", "WTO ra phán quyết VN thắng kiện hoàn toàn", "Bộ Công Thương ký thỏa thuận song phương với USTR, Công ty Vĩnh Hoàn được đưa ra khỏi diện áp thuế chống bán phá giá", "VN rút đơn kiện mà không có thỏa thuận"], "multi": false, "a": ["C"], "e": "Thỏa thuận Bộ Công Thương – USTR ngày 17/1/2025: Vĩnh Hoàn được đưa ra khỏi diện áp thuế. WTO chưa ra phán quyết vì Mỹ đề nghị hoãn (2020)."}, {"n": 89, "ch": 10, "q": "Mục đích chính của hội thảo/diễn đàn xúc tiến thương mại là:", "o": ["Xử lý tranh chấp pháp lý giữa thương nhân", "Ký hợp đồng mua bán ngay tại chỗ cho tất cả mặt hàng", "Tạo cầu nối giao lưu, chia sẻ thông tin, kết nối giao thương giữa DN, nhà đầu tư và cơ quan quản lý", "Quảng cáo độc quyền cho một doanh nghiệp"], "multi": false, "a": ["C"], "e": "Hội thảo/diễn đàn là cầu nối giao lưu, chia sẻ thông tin, kết nối giao thương."}, {"n": 90, "ch": 10, "q": "Điểm khác biệt của hội chợ, triển lãm KTĐN so với hội thảo, diễn đàn xúc tiến đầu tư là:", "o": ["Hội chợ chủ yếu ký cam kết đầu tư lớn", "Hội chợ tập trung trưng bày, giới thiệu sản phẩm và giao thương hàng hóa trực tiếp", "Không có khác biệt", "Hội chợ tập trung thảo luận chiến lược, chính sách"], "multi": false, "a": ["B"], "e": "Hội chợ, triển lãm: trưng bày, giao thương hàng hóa trực tiếp; hội thảo, diễn đàn: chiến lược, chính sách, MOU, cam kết đầu tư lớn."}, {"n": 91, "ch": 10, "q": "Theo bài giảng, việc mời được khách mời có uy tín có thể quyết định bao nhiêu phần thành công của sự kiện?", "o": ["Khoảng 30%", "100%", "Hơn 50%", "Khoảng 10%"], "multi": false, "a": ["C"], "e": "Mời được khách uy tín có thể quyết định hơn 50% thành công."}, {"n": 92, "ch": 10, "q": "Khi chọn thời điểm tổ chức sự kiện xúc tiến tại một nước Hồi giáo, cần tránh:", "o": ["Tháng Ramadan", "Ngày Quốc khánh", "Dịp chuyến thăm cấp cao", "Đầu tuần"], "multi": false, "a": ["A"], "e": "Tránh cuối năm, nghỉ hè, Giáng sinh, tháng Ramadan (với nước Hồi giáo)."}, {"n": 93, "ch": 10, "q": "Giấy mời dự sự kiện xúc tiến nên được gửi:", "o": ["Sau khi sự kiện bắt đầu", "Trước ít nhất 2–3 tuần", "Trước 1–2 ngày", "Trước 6 tháng là bắt buộc"], "multi": false, "a": ["B"], "e": "Gửi giấy mời sớm, ít nhất 2–3 tuần trước sự kiện."}, {"n": 94, "ch": 11, "q": "Giai đoạn được coi là quan trọng nhất, quyết định khoảng 80% thành công của đàm phán NGKT là:", "o": ["Thương lượng trực tiếp tại bàn", "Ký kết văn bản", "Kiểm tra thực hiện sau đàm phán", "Chuẩn bị (thu thập thông tin, xác định mục tiêu, phương án)"], "multi": false, "a": ["D"], "e": "Giai đoạn chuẩn bị (5 khâu) quyết định ~80% thành công."}, {"n": 95, "ch": 11, "q": "Chiến thuật \"tạm dừng đàm phán\" thường được sử dụng khi:", "o": ["Một bên muốn bỏ cuộc hẳn", "Muốn kết thúc sớm để đi ăn trưa", "Đối phương vừa đưa ra lời khen", "Cần hạ nhiệt căng thẳng, xin ý kiến cấp cao hơn hoặc tính lại chiến lược"], "multi": false, "a": ["D"], "e": "Tạm dừng để hạ nhiệt, xin ý kiến cấp cao, tính lại chiến lược — không phải bỏ cuộc."}, {"n": 96, "ch": 11, "q": "\"Chuẩn bị trước các lựa chọn khả thi ngoài bàn đàm phán\" (tìm đối tác khác, trì hoãn, khởi kiện) nhằm mục đích:", "o": ["Không bị phụ thuộc hoàn toàn vào đối phương và có cơ sở từ chối thỏa thuận xâm phạm lợi ích tối thượng", "Kéo dài đàm phán vô thời hạn", "Thay thế hoàn toàn việc đàm phán", "Làm đối tác mất lòng tin"], "multi": false, "a": ["A"], "e": "Nguyên tắc 8 (tương tự BATNA): không bị phụ thuộc đối phương, có cơ sở từ chối thỏa thuận bất lợi."}, {"n": 97, "ch": 11, "q": "Hình thức xử lý tranh chấp kinh tế được sắp xếp từ thấp đến cao là:", "o": ["Nhờ CQĐD → ra tòa → tự xử lý", "Ra WTO → ra tòa → tự xử lý", "Ra tòa → nhờ CQĐD → tự xử lý", "Tự xử lý giữa các công ty → nhờ CQĐD giúp hòa giải → đưa ra tòa"], "multi": false, "a": ["D"], "e": "Thứ tự từ thấp đến cao: tự xử lý → CQĐD hòa giải → tòa án."}, {"n": 98, "ch": 11, "q": "Hòa giải trong giải quyết tranh chấp thương mại quốc tế có đặc điểm:", "o": ["Có bên thứ ba độc lập hỗ trợ các bên tìm giải pháp tự nguyện", "Bắt buộc thực hiện tại trọng tài quốc tế", "Phán quyết của bên thứ ba có giá trị cưỡng chế như tòa án", "Do một bên đơn phương áp đặt"], "multi": false, "a": ["A"], "e": "Hòa giải có bên thứ ba độc lập, giải pháp tự nguyện, không mang tính cưỡng chế."}, {"n": 99, "ch": 12, "q": "Xu hướng chiến lược hiện nay được Mỹ và phương Tây sử dụng trong quan hệ kinh tế với Trung Quốc là:", "o": ["Tự do hóa hoàn toàn không kiểm soát", "Tách rời hoàn toàn (decoupling)", "Cấm vận toàn diện như Chiến tranh Lạnh", "Giảm thiểu rủi ro (de-risking) kết hợp \"sân nhỏ, rào cao\""], "multi": false, "a": ["D"], "e": "Mỹ áp dụng de-risking thay vì decoupling, kết hợp \"sân nhỏ, rào cao\" (chỉ rào chặt công nghệ cốt lõi)."}, {"n": 100, "ch": 12, "q": "Việt Nam và ASEAN có thể tận dụng cơ hội nào từ chiến lược \"de-risking\" và \"China + 1\"?", "o": ["Độc quyền sản xuất chip cao cấp nhất thế giới", "Trở thành nơi tiêu thụ phế liệu công nghệ", "Thu hút dòng FDI dịch chuyển, tham gia sâu chuỗi cung ứng thay thế", "Tách khỏi quan hệ kinh tế với cả Mỹ và Trung Quốc"], "multi": false, "a": ["C"], "e": "Cơ hội thu hút FDI dịch chuyển, tham gia chuỗi cung ứng thay thế (\"friend-shoring\", \"China + 1\")."}, {"n": 101, "ch": 12, "q": "CFIUS là công cụ của Mỹ nhằm:", "o": ["Ưu đãi thuế cho xe điện", "Đàm phán FTA đa phương", "Rà soát các giao dịch đầu tư nước ngoài vào Mỹ có rủi ro an ninh quốc gia", "Trợ cấp sản xuất chip"], "multi": false, "a": ["C"], "e": "CFIUS rà soát giao dịch FDI vào Mỹ, xác định rủi ro an ninh, có thể đề xuất Tổng thống chặn. D là CHIPS Act; A là IRA."}, {"n": 102, "ch": 12, "q": "Lý do chính khiến Mỹ chuyển từ \"bảo hộ kinh tế\" sang \"an ninh kinh tế\" là:", "o": ["Bảo hộ truyền thống không quản trị được rủi ro chuỗi cung ứng; an ninh KT là cốt lõi bảo vệ vị thế địa chính trị", "Để tăng nhập khẩu từ Trung Quốc", "Mỹ muốn tự do hóa hoàn toàn thương mại", "WTO yêu cầu Mỹ thay đổi"], "multi": false, "a": ["A"], "e": "An ninh KT là cốt lõi bảo vệ vị thế địa chính trị; bảo hộ truyền thống không xử lý được rủi ro chuỗi cung ứng → friend-shoring, nearshoring, kiểm soát XK."}, {"n": 103, "ch": 12, "q": "Chiến lược \"lưu thông kép\" của Trung Quốc là:", "o": ["Kết hợp hướng nội (tăng thị trường nội địa) và hướng ngoại (mở rộng chuỗi cung ứng sang ASEAN, Trung Đông, châu Phi)", "Chỉ thu hút FDI từ Mỹ", "Chỉ tập trung xuất khẩu", "Đóng cửa hoàn toàn nền kinh tế"], "multi": false, "a": ["A"], "e": "\"Lưu thông kép\" = hướng nội (thị trường nội địa) + hướng ngoại (chuỗi cung ứng sang ASEAN, Trung Đông, châu Phi)."}, {"n": 104, "ch": 12, "q": "Rủi ro khi Việt Nam tiếp nhận FDI Trung Quốc dịch chuyển để tránh thuế Mỹ/EU KHÔNG bao gồm:", "o": ["Phụ thuộc linh kiện xuất xứ TQ, khó đạt tỷ lệ nội địa hóa", "Chắc chắn được chuyển giao công nghệ lõi cao nhất", "Bị coi là \"lách thuế\" nếu chỉ lắp ráp cuối cùng", "Rủi ro môi trường"], "multi": false, "a": ["B"], "e": "Slide nhận định FDI này chuyển giao chủ yếu công nghệ trung bình; A, C, D đều là rủi ro được nêu."}, {"n": 105, "ch": 12, "q": "Hiệp định kinh tế số mà Singapore chủ động tham gia định hình luật chơi (và Trung Quốc xin gia nhập) là:", "o": ["RCEP", "BTA", "DEPA", "IPEF"], "multi": false, "a": ["C"], "e": "DEPA (Hiệp định Đối tác Kinh tế số): Singapore chủ động định hình; TQ xin gia nhập CPTPP và DEPA."}]};
+const QS = DATA.qs, CH = DATA.chapters, L = ['A','B','C','D'];
+const XPQ = {
+"1": {
+"B": "Răn đe quân sự là công cụ của sức mạnh cứng, mang tính cưỡng ép; ngoại giao thì giải quyết quan hệ bằng hòa bình, qua đàm phán.",
+"C": "Cấm vận, trừng phạt là công cụ gây sức ép kinh tế (có thể dùng trong NGKT), nhưng không phải phương thức chủ yếu định nghĩa nên ngoại giao.",
+"D": "Tuyên truyền văn hóa chỉ là một mảng của ngoại giao văn hóa, không phải phương thức chủ yếu của ngoại giao nói chung."
+},
+"2": {
+"B": "Hội nhập là một chủ trương đối ngoại, đi cùng chiều với ngoại giao chứ không đối lập.",
+"C": "Viện trợ là một công cụ kinh tế mà ngoại giao có thể sử dụng (VD ODA), không đối lập với ngoại giao.",
+"D": "Thương mại là đối tượng mà NGKT phục vụ, không đối lập với ngoại giao. Cặp đối lập trong slide là ngoại giao (hòa bình) – chiến tranh (vũ lực)."
+},
+"3": {
+"A": "Sai thuật ngữ: trụ cột thứ nhất là \"đối ngoại Đảng\", không phải \"đối ngoại Nhà nước\"; Nhà nước dùng từ \"ngoại giao\". Ở đây lại thiếu hẳn trụ cột Đảng.",
+"C": "Sai ở \"ngoại giao Chính phủ\": trụ cột thứ hai là \"ngoại giao Nhà nước\" (bao gồm cả Quốc hội, Chủ tịch nước, Chính phủ).",
+"D": "Đây là cách chia ngoại giao theo lĩnh vực (chính trị – kinh tế – văn hóa), không phải ba trụ cột theo chủ thể."
+},
+"4": {
+"A": "ĐH X (2006) và ĐH XI (2011) chưa nêu khái niệm \"ba trụ cột\"; ĐH XI nổi bật với \"chủ động và tích cực hội nhập quốc tế\".",
+"B": "Đúng một nửa: ĐH XIII mới là lần nêu ba trụ cột, ĐH XII (2016) chưa có. Mốc nâng tầm là ĐH XIV, không phải ĐH XIII.",
+"D": "ĐH XI và XII đều trước khi có khái niệm ba trụ cột; khái niệm xuất hiện ở ĐH XIII (1/2021)."
+},
+"5": {
+"A": "Hoạt động quân sự bảo vệ chủ quyền thuộc quốc phòng, không phải ngoại giao kinh tế.",
+"C": "Hoạt động xuất nhập khẩu là một phần của kinh tế đối ngoại (KTĐN) – thứ NGKT phục vụ – chứ không phải bản thân NGKT."
+},
+"6": {
+"B": "Xúc tiến thương mại của Bộ Công Thương chỉ là một hoạt động mà NGKT phối hợp; NGKT là việc phát huy thế mạnh của ngoại giao, chủ yếu do kênh ngoại giao thực hiện.",
+"C": "Toàn bộ hoạt động kinh tế với bên ngoài là định nghĩa kinh tế đối ngoại (KTĐN), rộng hơn NGKT.",
+"D": "Dùng viện trợ để mở rộng ảnh hưởng chính trị là một cách hiểu NGKT của thế giới (dùng kinh tế phục vụ chính trị), không phải khái niệm của Việt Nam."
+},
+"7": {
+"A": "1995 là năm VN bình thường hóa quan hệ với Mỹ và gia nhập ASEAN, chưa có việc thống nhất tên gọi NGKT.",
+"B": "1986 là năm Đổi mới (ĐH VI); lúc đó NGKT vẫn nằm lẫn trong kinh tế đối ngoại, chủ yếu xin viện trợ.",
+"C": "2001 gắn với NQ 07-NQ/TW về hội nhập kinh tế quốc tế; khi đó vẫn dùng cách gọi \"ngoại giao phục vụ kinh tế\"."
+},
+"8": {
+"A": "Hai khái niệm có quan hệ chặt chẽ nhưng khác nhau: NGKT là bộ phận của ngoại giao, KTĐN là toàn bộ hoạt động kinh tế với bên ngoài.",
+"B": "Phân chia theo chủ thể như vậy là sai: NGKT do bộ máy ngoại giao (Nhà nước) thực hiện, còn KTĐN có cả Nhà nước lẫn doanh nghiệp tham gia.",
+"C": "Ngược lại: KTĐN rộng hơn. NGKT chỉ là kênh ngoại giao phục vụ KTĐN, không bao trùm KTĐN."
+},
+"9": {
+"A": "Sai: quan hệ là hai chiều. KTĐN mạnh tạo thế và lực cho ngoại giao.",
+"B": "KTĐN không thay thế cơ quan đại diện; CQĐD là chủ thể thực hiện NGKT.",
+"D": "Tạo khung pháp lý (ký hiệp định, mở thị trường) là vai trò của ngoại giao đối với KTĐN, tức là chiều ngược lại."
+},
+"10": {
+"A": "Huy động kiều bào là vận động người Việt ở nước ngoài đóng góp nguồn lực, không phải theo dõi chính sách nước ngoài.",
+"B": "Tham gia xây dựng thể chế toàn cầu là đóng góp vào luật chơi tại các diễn đàn (WTO, APEC…), chứ không phải theo dõi để báo cáo về nước.",
+"D": "Bảo vệ lợi ích doanh nghiệp là can thiệp khi DN gặp tranh chấp, bị kiện; ở đây CQĐD chỉ theo dõi, phân tích và báo cáo."
+},
+"11": {
+"A": "Ba lĩnh vực không độc lập mà gắn bó, bổ sung nguồn lực cho nhau.",
+"B": "Quan hệ này có thực chất: chính trị tạo niềm tin, kinh tế tạo nền tảng vật chất, văn hóa tạo thiện cảm.",
+"D": "Ngược với bản chất: ba lĩnh vực tác động qua lại (VD ODA Nhật → nâng cấp quan hệ chính trị)."
+},
+"12": {
+"A": "Nhận định này đúng (vai trò của NGVH), nên không phải đáp án cần chọn trong câu hỏi \"nhận định SAI\".",
+"B": "Nhận định này đúng: kinh tế là nền tảng, chính trị định hướng, văn hóa kết nối. Câu hỏi yêu cầu chọn nhận định sai.",
+"C": "Nhận định này đúng: ba lĩnh vực gắn kết, thúc đẩy lẫn nhau. Câu hỏi yêu cầu chọn nhận định sai."
+},
+"13": {
+"A": "Ví dụ không nói tới văn hóa: ODA là công cụ kinh tế.",
+"B": "Ví dụ không nói tới kiềm chế đối thủ mà nói hợp tác kinh tế dẫn tới tin cậy chính trị.",
+"D": "Chiều ngược lại: ở đây kinh tế (ODA) đi trước rồi mới đến lòng tin và nâng cấp quan hệ chính trị, tức NGKT → NGCT."
+},
+"14": {
+"A": "Ví dụ cho phòng ngừa xung đột là Cộng đồng Than Thép châu Âu 1952, không phải Marshall hay BRI.",
+"C": "Trừng phạt theo Chương VII là biện pháp cưỡng chế của HĐBA, còn Marshall và BRI là tài trợ, đầu tư.",
+"D": "Hai kế hoạch này là kinh tế (tài trợ, đầu tư hạ tầng) phục vụ mục tiêu chính trị, không liên quan đến văn hóa."
+},
+"15": {
+"B": "Công ước Viên 1961 quy định về quan hệ ngoại giao và quyền ưu đãi, miễn trừ của cơ quan đại diện, không phải trừng phạt.",
+"C": "GATT là hiệp định thương mại đa phương (tiền thân WTO), không trao quyền trừng phạt cho HĐBA.",
+"D": "Chương VI quy định giải quyết tranh chấp bằng biện pháp hòa bình (đàm phán, hòa giải), không có trừng phạt cưỡng chế."
+},
+"16": {
+"A": "ECSC không nhằm trừng phạt; mục đích là gắn kết lợi ích Pháp – Đức để chiến tranh không còn khả năng xảy ra.",
+"B": "Đây không phải chuyện thu hút FDI mà là kiểm soát chung than, thép (nguyên liệu chiến tranh) để giữ hòa bình.",
+"D": "ECSC là liên kết kinh tế – công nghiệp, không phải văn hóa."
+},
+"17": {
+"A": "Chiều ngược lại: ví dụ cho thấy văn hóa đi trước, kinh tế theo sau, chứ không phải kinh tế tạo năng lực quảng bá văn hóa.",
+"B": "Ví dụ không có yếu tố chính trị định hướng.",
+"D": "Ví dụ không nói tới xung đột; đây là văn hóa tạo thiện cảm dẫn tới đầu tư."
+},
+"18": {
+"A": "46 là số cuộc gặp song phương, không phải số thỏa thuận; tổng trị giá là 20 tỷ USD, không phải 10 tỷ.",
+"B": "Số 121 thỏa thuận đúng, nhưng tổng trị giá là khoảng 20 tỷ USD, không phải 50 tỷ.",
+"C": "2.100 là số doanh nghiệp dự CEO Summit, không phải số thỏa thuận."
+},
+"19": {
+"A": "Văn hóa không phải trọng tâm của ĐH VI; trọng tâm là đổi mới kinh tế để thoát khủng hoảng.",
+"B": "KH-CN chưa là trọng tâm năm 1986; phải đến NQ 57 (2024) mới được coi là đột phá.",
+"C": "ĐH VI đổi mới toàn diện, nhưng lấy kinh tế làm trọng tâm; chính trị được đổi mới thận trọng, từng bước."
+},
+"20": {
+"A": "Ngược lại: NQ này mở rộng quan hệ ra ngoài khối XHCN, với mọi nước trên cơ sở cùng có lợi.",
+"B": "Không phải tách kinh tế khỏi chính trị; \"không điều kiện chính trị ràng buộc\" là để giữ độc lập, tự chủ khi hợp tác kinh tế.",
+"C": "Mục tiêu không phải tối đa viện trợ; chính giai đoạn này VN chuyển dần từ xin viện trợ sang hợp tác cùng có lợi."
+},
+"21": {
+"A": "ĐH IX (2001) gắn với \"chủ động hội nhập kinh tế quốc tế\", trong khi \"đa phương hóa, đa dạng hóa\" đã có từ khóa VII.",
+"C": "ĐH XII (2016) nói \"hội nhập quốc tế toàn diện\"; \"đa phương hóa, đa dạng hóa\" đã có từ khóa VII.",
+"D": "ĐH VI (1986) mở đầu Đổi mới; chủ trương đa phương hóa, đa dạng hóa ra đời sau, tại HNTW 3 khóa VII (1992)."
+},
+"22": {
+"A": "ĐH X (2006) bổ sung chữ \"tích cực\" (\"chủ động và tích cực hội nhập KTQT\"); \"chủ động hội nhập\" có từ ĐH IX.",
+"C": "ĐH VIII (1996) nói xây dựng \"nền kinh tế mở\", chưa dùng cụm \"chủ động hội nhập\".",
+"D": "ĐH XI (2011) đã mở rộng sang \"hội nhập quốc tế\" nói chung, không chỉ kinh tế."
+},
+"23": {
+"B": "Thiếu chữ \"tích cực\": ĐH XI giữ cả \"chủ động và tích cực\", chỉ mở rộng phạm vi từ kinh tế sang toàn diện.",
+"C": "Thiếu \"chủ động\" và vẫn chỉ là \"kinh tế\"; điểm mới của ĐH XI chính là bỏ giới hạn \"kinh tế\".",
+"D": "Đây là công thức của ĐH X (2006). ĐH XI bỏ chữ \"kinh tế\" thành \"hội nhập quốc tế\"."
+},
+"24": {
+"A": "ĐH XII kế thừa quan điểm này, nhưng lần đầu nhấn mạnh là ĐH XI (2011).",
+"B": "ĐH X (2006) tập trung \"chủ động và tích cực hội nhập KTQT\", chưa xác định trọng tâm của ngoại giao như vậy.",
+"D": "ĐH XIII (2021) nổi bật với ba trụ cột và \"hội nhập toàn diện, sâu rộng\", không phải lần đầu nêu quan điểm này."
+},
+"25": {
+"A": "ĐH XI (2011) nói \"chủ động và tích cực hội nhập quốc tế\".",
+"B": "ĐH XIV (2026) xác định đối ngoại, hội nhập là nhiệm vụ \"trọng yếu, thường xuyên\".",
+"D": "ĐH XII (2016) dùng cụm \"hội nhập quốc tế toàn diện\", chưa có \"sâu rộng, linh hoạt, hiệu quả\"."
+},
+"26": {
+"A": "Quan điểm của Đảng là vừa giữ độc lập tự chủ vừa hội nhập cùng lúc, không phải làm tuần tự.",
+"C": "Ngược lại: hội nhập đúng cách giúp tăng sức mạnh, đa dạng đối tác, từ đó củng cố độc lập tự chủ.",
+"D": "Đảng khẳng định hai mặt này thống nhất, không mâu thuẫn."
+},
+"27": {
+"A": "NQ 01-NQ/TW (1996) bàn về mở rộng kinh tế đối ngoại 1996–2000, chưa giao nhiệm vụ \"hàng đầu\" cho CQĐD.",
+"B": "NQ 22-NQ/TW (2013) về hội nhập quốc tế toàn diện, ra đời sau NQ 07.",
+"C": "CT 41 (2010) là chỉ thị riêng đầu tiên về NGKT, nhưng ý \"CQĐD coi phục vụ kinh tế là nhiệm vụ hàng đầu\" đã có từ NQ 07 (2001)."
+},
+"28": {
+"B": "CT 46-CT/TW (2010) không phải chỉ thị về NGKT; chỉ thị riêng đầu tiên về NGKT là CT 41.",
+"C": "CT 20-CT/TW (2018) không phải chỉ thị về NGKT.",
+"D": "CT 15-CT/TW (2022) là chỉ thị sau, về NGKT đến 2030; chỉ thị đầu tiên là CT 41 (2010)."
+},
+"29": {
+"B": "NQ 36 (2004) về công tác người Việt Nam ở nước ngoài.",
+"C": "NQ 50 (2019) về nâng cao chất lượng hợp tác đầu tư nước ngoài.",
+"D": "NQ 07 (2001) về hội nhập kinh tế quốc tế, chưa phải \"hội nhập quốc tế trong tình hình mới\"."
+},
+"30": {
+"A": "\"Hỗ trợ\" hạ thấp vai trò của nội lực; NQ 59 nói nội lực quyết định, còn ngoại lực mới là quan trọng.",
+"B": "NQ 59 không dùng từ \"đồng hành\" cho nội lực; đó là từ chỉ vai trò của NGKT với doanh nghiệp.",
+"D": "NQ 59 coi nội lực là yếu tố bền vững, quyết định, không phải tạm thời."
+},
+"31": {
+"B": "Bộ Ngoại giao là cơ quan tham mưu, điều phối, không phải \"trung tâm, chủ thể\" theo quan điểm 2.",
+"C": "NQ 59 nói người dân và doanh nghiệp nói chung, không giới hạn ở doanh nghiệp nhà nước.",
+"D": "CQĐD là lực lượng triển khai ở nước ngoài, không phải chủ thể trung tâm theo quan điểm 2."
+},
+"32": {
+"A": "NQ 59 không chủ trương tự lực hoàn toàn, vì vẫn cần ngoại lực quan trọng.",
+"B": "Đảo ngược chiều: chuyển từ \"tham gia\" sang \"chủ động đóng góp\", không phải ngược lại.",
+"D": "VN theo chính sách \"4 không\", không liên minh quân sự, nên không chuyển sang \"đồng minh\"."
+},
+"33": {
+"A": "193 là số nước có quan hệ ngoại giao (bằng số thành viên LHQ); quan hệ kinh tế – thương mại là với 230 thị trường, và có 20 FTA chứ không phải 15.",
+"C": "Số 20 FTA đúng, nhưng 193 là số nước có quan hệ ngoại giao, không phải số thị trường kinh tế – thương mại (230).",
+"D": "Số 230 đúng, nhưng VN có 20 FTA (17 có hiệu lực), không phải 17 (15 có hiệu lực)."
+},
+"34": {
+"A": "Luật CQĐD 2009 ra đời sau; văn bản đầu tiên quy định nhiệm vụ NGKT cụ thể là NĐ 08/2003.",
+"C": "QĐ 195/2003 lập Quỹ hỗ trợ hoạt động ngoại giao phục vụ kinh tế (về kinh phí), không quy định nhiệm vụ của CQĐD.",
+"D": "Pháp lệnh 1993 là văn bản đầu tiên về tổ chức, chức năng CQĐD nói chung, chưa cụ thể nhiệm vụ NGKT."
+},
+"35": {
+"A": "Quỹ không chuyển cho Bộ Công Thương; nó bị bãi bỏ và BNG trực tiếp quản lý kinh phí NGKT.",
+"C": "Không có \"Quỹ ODA\" thay thế; Quỹ bị bãi bỏ bởi QĐ 35/2021.",
+"D": "Quỹ đã bị bãi bỏ năm 2021, nên không còn hoạt động."
+},
+"36": {
+"A": "NĐ 26/2017 là văn bản cũ, đã được thay thế nhiều lần.",
+"C": "NĐ 81/2022 là văn bản cũ, đã bị thay thế.",
+"D": "NĐ 28/2025 chính là văn bản bị NĐ 306/2026 thay thế từ 03/8/2026."
+},
+"37": {
+"B": "NQ 22-NQ/TW (2013) về hội nhập quốc tế; chương trình hành động của Chính phủ cho nó là văn bản khác.",
+"C": "CT 41 (2010) đã được thay bằng CT 15 (2022); NQ 21/NQ-CP (2023) thực hiện CT 15.",
+"D": "Văn bản thực hiện NQ 59 là NQ 153/NQ-CP (2025), không phải NQ 21."
+},
+"38": {
+"B": "Ngược lại: đan xen lợi ích với nhiều đối tác giúp giảm phụ thuộc một chiều.",
+"C": "Ngược lại: lợi ích đan xen làm việc tách rời trở nên tốn kém, khó thực hiện.",
+"D": "Đan xen lợi ích thường kéo theo nhiều đầu tư hơn, không làm giảm FDI."
+},
+"39": {
+"A": "Ban Chỉ đạo Trung ương về đối ngoại được lập năm 2026 (QĐ 198-QĐ/TW), không phải 2007.",
+"B": "Việc gia nhập WTO do Quốc hội phê chuẩn, không phải nội dung của một chỉ thị cấp Bộ.",
+"C": "Vụ Kinh tế BNG thành lập năm 1974."
+},
+"40": {
+"B": "CT 03/CTBT năm 2014 có \"5 nhóm giải pháp\" cho 2014–2015, không có phương châm 5 chữ này.",
+"C": "CT 01/CTBT 2007 có 5 phương hướng (sau gia nhập WTO), không phải phương châm này.",
+"D": "NQ 153/NQ-CP 2025 thực hiện NQ 59, gắn NGKT với ngoại giao công nghệ, số và an ninh kinh tế."
+},
+"41": {
+"A": "1972 là Hội nghị Ngoại giao lần thứ 10, nơi nêu nhiệm vụ kinh tế; Vụ Kinh tế chưa được lập.",
+"B": "1970 mới có Tổ Kinh tế trong BNG, chưa thành Vụ.",
+"D": "1986 là năm Đổi mới, khi Vụ Kinh tế đã có từ 1974."
+},
+"42": {
+"A": "VN vào WTO năm 2007, giai đoạn sau.",
+"B": "FTA thế hệ mới (CPTPP, EVFTA) là chuyện sau 2015.",
+"D": "FDI chỉ bắt đầu với Luật Đầu tư nước ngoài 1987, sau giai đoạn này."
+},
+"43": {
+"A": "Giai đoạn 1986–1996 là phá thế bao vây cấm vận, bình thường hóa quan hệ.",
+"B": "Từ 2007 là giai đoạn hội nhập sâu (WTO, FTA), NGKT chủ động mở đường và đồng hành.",
+"D": "Giai đoạn 1970–1986 NGKT chủ yếu xin viện trợ, chưa có vai trò đồng hành."
+},
+"44": {
+"B": "VN vào ASEAN năm 1995; đó là bước hội nhập khu vực đầu tiên, chưa phải mốc 2007.",
+"C": "VN vào APEC năm 1998, một diễn đàn không ràng buộc.",
+"D": "EVFTA có hiệu lực năm 2020."
+},
+"45": {
+"A": "Triển khai, đôn đốc là việc thúc đẩy thực hiện thỏa thuận đã ký; NQ 13 là thay đổi tư duy chiến lược.",
+"B": "NQ 13 không phải về đào tạo cán bộ.",
+"D": "NQ 13 không phải về hỗ trợ doanh nghiệp, mà là bước ngoặt chính sách đối ngoại mở đường cho hội nhập."
+},
+"46": {
+"A": "VSIP Hải Phòng ra đời muộn hơn nhiều; VSIP đầu tiên (1996) ở Bình Dương.",
+"C": "Đồng Nai không phải nơi đặt VSIP đầu tiên.",
+"D": "VSIP Bắc Ninh ra đời năm 2007."
+},
+"47": {
+"B": "Đào tạo là nâng năng lực cán bộ ngoại giao, không phải trực tiếp hỗ trợ DN.",
+"C": "Mở đường là về chính sách, khuôn khổ quan hệ ở tầm quốc gia.",
+"D": "Tham mưu là cung cấp đánh giá, đề xuất cho Đảng, Nhà nước, chứ không phải hỗ trợ trực tiếp DN."
+},
+"48": {
+"A": "Phụ thuộc vào một nước lớn làm tăng rủi ro, trái với an ninh kinh tế.",
+"B": "An ninh kinh tế không phải là hàng rào quân sự.",
+"C": "Đóng cửa trái với chủ trương hội nhập và làm suy yếu nền kinh tế."
+},
+"49": {
+"A": "Số liệu cũ: EU là đối tác thứ 15 (29/1/2026), sau đó Đan Mạch trở thành thứ 16 (20/10/2026).",
+"B": "30 là tổng số các loại đối tác chiến lược trên slide, không phải số ĐTCLTD.",
+"D": "Canada (9/2026) là đối tác chiến lược, không phải ĐTCLTD."
+},
+"50": {
+"A": "11/7/1995 là ngày bình thường hóa quan hệ Việt – Mỹ.",
+"B": "1/8/2020 là ngày EVFTA có hiệu lực.",
+"C": "11/1/2007 là ngày VN trở thành thành viên WTO."
+},
+"51": {
+"A": "85% gần với mức EU xóa thuế ngay khi hiệp định có hiệu lực (khoảng 85,6% dòng thuế), chưa phải mức cuối cùng theo lộ trình (gần 99%).",
+"B": "EVFTA xóa thuế theo lộ trình, không phải 100% ngay lập tức.",
+"C": "65% không phải mức cam kết tổng thể của EVFTA; mức theo lộ trình là gần 99% dòng thuế."
+},
+"52": {
+"A": "Cạnh tranh địa chính trị là sức ép từ bên ngoài, không phải chuyện ký nhiều làm ít.",
+"B": "Kinh phí NGKT là thách thức về nguồn lực, không mô tả khoảng cách giữa ký kết và thực hiện.",
+"C": "Năng lực cạnh tranh là sức yếu của doanh nghiệp; đề bài nói về việc biến thỏa thuận thành dự án."
+},
+"53": {
+"A": "Thương mại vẫn tăng; vấn đề chính là bị cuốn vào phân tách và bảo hộ.",
+"C": "Đây là vấn đề năng lực cán bộ, không phải thách thức lớn nhất từ cạnh tranh nước lớn.",
+"D": "Đây là thách thức nội tại, không phải hệ quả trực tiếp của cạnh tranh nước lớn."
+},
+"54": {
+"A": "NQ 59 (1/2025) là văn bản về hội nhập; mốc chính thức của kỷ nguyên vươn mình là ĐH XIV.",
+"B": "1986 là mốc bắt đầu Đổi mới.",
+"C": "2007 là mốc gia nhập WTO."
+},
+"55": {
+"A": "Đảo thứ tự: 2030 là 100 năm thành lập Đảng (1930), 2045 là 100 năm thành lập nước (1945).",
+"C": "2030 không phải 50 năm thống nhất (đó là 2025).",
+"D": "VN vào WTO năm 2007, nên 2037 mới là 30 năm; Đổi mới năm 1986, nên 2036 mới là 50 năm."
+},
+"56": {
+"A": "Đây là một nội hàm mới, đúng theo NQ 59; câu hỏi yêu cầu chọn cái KHÔNG thuộc.",
+"B": "Đây là một nội hàm mới, đúng (từ lượng sang chất, từ thu hút sang kiến tạo); câu hỏi yêu cầu chọn cái KHÔNG thuộc.",
+"D": "Đây là một nội hàm mới, đúng (từ xin nhận sang chủ động đóng góp); câu hỏi yêu cầu chọn cái KHÔNG thuộc."
+},
+"57": {
+"A": "QĐ 31/1998/QĐ-TTg lập Ủy ban quốc gia về Hợp tác KTQT, là tiền thân xa nhất.",
+"C": "NQ 06-NQ/TW là nghị quyết triển khai đường lối đối ngoại, không lập Ban Chỉ đạo.",
+"D": "QĐ 596/2014 lập Ban Chỉ đạo quốc gia về HNQT (cấp Chính phủ), không phải Ban Chỉ đạo Trung ương."
+},
+"58": {
+"A": "Thủ tướng là Phó Trưởng ban Thường trực, không phải Trưởng ban.",
+"B": "Bộ trưởng Ngoại giao là ủy viên; Đảng ủy BNG là Cơ quan Thường trực.",
+"C": "Chủ tịch Quốc hội là Phó Trưởng ban."
+},
+"59": {
+"B": "Bộ Công Thương là thành viên, không phải Cơ quan Thường trực.",
+"C": "Văn phòng TW Đảng không giữ vai trò này.",
+"D": "Văn phòng Chính phủ không giữ vai trò này; Cơ quan Thường trực là Đảng ủy BNG."
+},
+"60": {
+"B": "Kinh tế tư nhân là chủ đề của NQ 68 (2025).",
+"C": "KH-CN và chuyển đổi số là chủ đề của NQ 57 (12/2024).",
+"D": "Hội nhập quốc tế trong tình hình mới là NQ 59 (1/2025)."
+},
+"61": {
+"B": "Thủ tướng đề nghị, nhưng quyết định bổ nhiệm, triệu hồi Đại sứ thuộc thẩm quyền Chủ tịch nước.",
+"C": "Bộ trưởng Ngoại giao chỉ quản lý cán bộ và tham mưu.",
+"D": "Quốc hội không bổ nhiệm Đại sứ."
+},
+"62": {
+"B": "Cục Ngoại vụ và Ngoại giao văn hóa phụ trách mảng ngoại giao văn hóa, công tác địa phương.",
+"C": "Vụ Luật pháp phụ trách điều ước, pháp lý quốc tế.",
+"D": "Vụ Chính sách đối ngoại tham mưu chính sách đối ngoại chung, không phải nòng cốt về NGKT và công nghệ."
+},
+"63": {
+"B": "Con số không khớp với NĐ 306/2026 (24 đơn vị).",
+"C": "21 chỉ là số tổ chức hành chính trong tổng 24 đơn vị.",
+"D": "Con số không khớp với NĐ 306/2026 (24 đơn vị)."
+},
+"64": {
+"A": "Vụ trưởng Vụ NGKT thường là thành viên hoặc thường trực, không phải Trưởng ban.",
+"C": "Bộ trưởng là người thành lập Ban, giao cho 1 Thứ trưởng làm Trưởng ban.",
+"D": "Phó Thủ tướng không phụ trách Ban chỉ đạo cấp Bộ."
+},
+"65": {
+"A": "Số đại sứ quán (67) đúng, nhưng có 22 tổng lãnh sự quán, không phải 30.",
+"C": "Hơn 90 là tổng số CQĐD (gồm cả TLSQ, phái đoàn), không phải riêng số đại sứ quán.",
+"D": "193 là số nước có quan hệ ngoại giao, không phải số đại sứ quán."
+},
+"66": {
+"A": "Văn phòng Chính phủ không chỉ đạo chuyên môn cho Thương vụ.",
+"B": "Thương vụ không độc lập: Đại sứ chỉ đạo chung, điều phối.",
+"C": "Thương vụ không chỉ nghe Đại sứ; chuyên môn theo Bộ chủ quản (Bộ Công Thương)."
+},
+"67": {
+"A": "Bộ Tư pháp phụ trách tranh chấp đầu tư quốc tế (ISDS), không phải biện pháp quản lý ngoại thương.",
+"B": "BNG hỗ trợ, vận động, nhưng không phải cơ quan đầu mối về tranh chấp thương mại.",
+"C": "Bộ Tài chính phụ trách thuế, hải quan, không phải đầu mối tranh chấp ngoại thương."
+},
+"68": {
+"B": "Bộ Quốc phòng không giữ vai trò thường trực Ban Chỉ đạo 57.",
+"C": "BNG là Cơ quan Thường trực của Ban Chỉ đạo đối ngoại, không phải Ban Chỉ đạo 57.",
+"D": "Dễ nhầm, nhưng Cơ quan Thường trực là Bộ Công an (gắn công nghệ với an ninh mạng, dữ liệu), không phải Bộ KH&CN."
+},
+"69": {
+"A": "AI không thuộc nhóm robot và tự động hóa, mà thuộc nhóm công nghệ số.",
+"B": "Chỉ AI thuộc công nghệ số; lượng tử thuộc nhóm an ninh mạng và lượng tử.",
+"D": "Lượng tử không thuộc nhóm chip bán dẫn."
+},
+"70": {
+"A": "Công nghệ sinh học đã có trong danh mục năm 2025.",
+"B": "Công nghệ số đã có trong danh mục năm 2025 và vẫn là nhóm 1.",
+"C": "Chip bán dẫn đã có trong danh mục năm 2025."
+},
+"71": {
+"A": "BNG điều phối, kết nối, không thay bộ chuyên ngành ra quyết định đầu tư.",
+"C": "Vai trò của BNG thực chất hơn nhiều: điều phối, kết nối, đôn đốc.",
+"D": "Trách nhiệm thực hiện dự án thuộc bộ, ngành, địa phương chủ quản."
+},
+"72": {
+"A": "Quốc hội không nhận đăng ký kế hoạch của CQĐD.",
+"C": "Bộ Công Thương không phải nơi nhận; CQĐD đăng ký với Ban Chỉ đạo NGKT của BNG.",
+"D": "Văn phòng Chính phủ không phải nơi nhận đăng ký kế hoạch này."
+},
+"73": {
+"A": "Số cuộc gặp chỉ là hoạt động đầu vào, chưa phải kết quả thực chất.",
+"B": "Tin bài chỉ phản ánh truyền thông, không phải kết quả.",
+"C": "MOU chỉ là cam kết; slide nhấn mạnh tình trạng ký nhiều làm ít."
+},
+"74": {
+"A": "Gia nhập WTO không đồng nghĩa được công nhận kinh tế thị trường; Mỹ vẫn từ chối (2/8/2024).",
+"C": "WTO không miễn mọi thuế; VN có lộ trình cắt giảm thuế theo cam kết.",
+"D": "VN vẫn bị kiện chống bán phá giá (tôm, cá tra…)."
+},
+"75": {
+"A": "Báo cáo phúc đáp là trả lời yêu cầu cụ thể của cấp trên.",
+"B": "Tham luận là bài trình bày tại hội nghị, hội thảo.",
+"D": "Báo cáo sự kiện phản ánh một biến động vừa xảy ra; đề bài là nghiên cứu tiềm năng thị trường."
+},
+"76": {
+"A": "Báo cáo chuyên đề dài hạn nghiên cứu sâu một chủ đề, không phải một động thái vừa xảy ra.",
+"B": "Nghiên cứu thị trường đánh giá tiềm năng một thị trường, mặt hàng.",
+"C": "Báo cáo tổng hợp tổng kết theo kỳ (quý, năm)."
+},
+"77": {
+"A": "Đây là yêu cầu đúng của báo cáo; câu hỏi yêu cầu chọn cái KHÔNG phải yêu cầu.",
+"C": "Đây là yêu cầu đúng của báo cáo; câu hỏi yêu cầu chọn cái KHÔNG phải yêu cầu.",
+"D": "Đây là yêu cầu đúng của báo cáo; câu hỏi yêu cầu chọn cái KHÔNG phải yêu cầu."
+},
+"78": {
+"A": "Danh sách địa chỉ không phải phần phân tích.",
+"B": "Phụ lục chứa tư liệu bổ trợ, không phải phần so sánh tiền lệ.",
+"C": "Phần Tình hình mô tả diễn biến hiện tại, không so sánh với quá khứ."
+},
+"79": {
+"A": "Xây dựng hồ sơ tư liệu là bước 4.",
+"C": "Viết là bước cuối (5).",
+"D": "Phụ lục không phải một bước trong quy trình 5 bước."
+},
+"80": {
+"A": "Giao tiếp bằng mắt là điều nên làm.",
+"C": "Nêu lợi thế so sánh của VN là nội dung nên có trong tham luận.",
+"D": "Minh họa bằng biểu đồ là điều được khuyến khích."
+},
+"81": {
+"A": "Ngược lại: vận động hành lang có khi phải tiếp cận người chưa quen.",
+"B": "Lâu dài, không có mục đích cụ thể là đặc điểm của xây dựng quan hệ.",
+"D": "Hai hoạt động khác nhau về mục đích và thời gian."
+},
+"82": {
+"A": "Quan hệ được xây dựng ở nhiều cấp (đồng cấp ±1), không chỉ với nguyên thủ.",
+"C": "Slide nói ngược lại: không phải đến lúc cần mới xây dựng quan hệ.",
+"D": "Quy trình có bước Duy trì và Chuyển giao quan hệ."
+},
+"83": {
+"B": "Cần chọn đúng cấp bậc để tránh ấn tượng không phù hợp.",
+"C": "Chọn người cao hơn nhiều cấp dễ tạo ấn tượng \"chơi trội\", đúng điều slide khuyên tránh.",
+"D": "Chọn người cấp thấp nhất sẽ không có giá trị thông tin, hỗ trợ."
+},
+"84": {
+"B": "Không chia sẻ thì quan hệ thành một chiều, khó bền.",
+"C": "Có đi có lại là trao đổi thông tin, không phải quà giá trị lớn (có thể vi phạm quy định).",
+"D": "Nên chủ động cung cấp (trong phạm vi được phép), không chờ đối tác giúp trước."
+},
+"85": {
+"A": "Lập hồ sơ đối tượng nằm trong bước 1 (Lựa chọn).",
+"B": "Mời dự Quốc khánh là một cách duy trì quan hệ (bước 3).",
+"C": "Duy trì là bước 3; bước cuối là Chuyển giao (khi cán bộ hết nhiệm kỳ)."
+},
+"86": {
+"B": "Thư nặc danh không minh bạch, có thể phản tác dụng.",
+"C": "Không bỏ qua người có ảnh hưởng; cần nhờ người cùng cấp tiếp cận.",
+"D": "Cán bộ cấp thấp tự tiếp cận người cấp cao dễ bị coi là không đúng nghi thức."
+},
+"87": {
+"A": "Đưa thấp trước sẽ mất dư địa thương lượng, khó nâng lên sau.",
+"C": "Cần chủ động đưa phương án đã chuẩn bị.",
+"D": "Đưa tất cả cùng lúc làm lộ giới hạn của ta."
+},
+"88": {
+"A": "Không bãi bỏ cho toàn ngành; chỉ Vĩnh Hoàn được đưa ra khỏi diện áp thuế.",
+"B": "WTO chưa ra phán quyết vì Mỹ đề nghị hoãn (2020); kết quả đạt được bằng thỏa thuận song phương.",
+"D": "VN không rút đơn suông; có thỏa thuận Bộ Công Thương – USTR."
+},
+"89": {
+"A": "Xử lý tranh chấp là việc của hòa giải, trọng tài, tòa án.",
+"B": "Hội thảo không nhằm ký hợp đồng ngay cho mọi mặt hàng.",
+"D": "Sự kiện xúc tiến mang tính quốc gia, không quảng cáo độc quyền cho một doanh nghiệp."
+},
+"90": {
+"A": "Ký cam kết đầu tư lớn là đặc điểm của hội thảo, diễn đàn đầu tư.",
+"C": "Hai hình thức khác nhau rõ về mục đích.",
+"D": "Thảo luận chiến lược, chính sách là đặc điểm của hội thảo, diễn đàn."
+},
+"91": {
+"A": "Slide nhấn mạnh hơn 50%, không phải 30%.",
+"B": "Khách mời quan trọng nhưng không quyết định toàn bộ.",
+"D": "Con số quá thấp; slide nói hơn 50%."
+},
+"92": {
+"B": "Ngày Quốc khánh không phải thời điểm cần tránh, đôi khi còn là dịp tốt.",
+"C": "Dịp chuyến thăm cấp cao thường là thời điểm thuận lợi để gắn sự kiện.",
+"D": "Đầu tuần không phải điều cần tránh."
+},
+"93": {
+"A": "Gửi sau khi sự kiện bắt đầu là vô nghĩa.",
+"C": "1–2 ngày là quá muộn để khách sắp xếp.",
+"D": "Slide không quy định bắt buộc 6 tháng; yêu cầu là ít nhất 2–3 tuần."
+},
+"94": {
+"A": "Thương lượng tại bàn quan trọng nhưng phụ thuộc vào khâu chuẩn bị trước đó.",
+"B": "Ký kết là kết quả, không phải giai đoạn quyết định.",
+"C": "Kiểm tra thực hiện diễn ra sau đàm phán."
+},
+"95": {
+"A": "Tạm dừng không phải bỏ cuộc.",
+"B": "Tạm dừng là chiến thuật, không phải vì việc cá nhân.",
+"C": "Lời khen không phải lý do để tạm dừng."
+},
+"96": {
+"B": "Mục đích không phải kéo dài vô thời hạn.",
+"C": "Phương án ngoài bàn đàm phán không thay thế đàm phán; nó làm điểm tựa để đàm phán.",
+"D": "Mục đích không phải làm đối tác mất lòng tin."
+},
+"97": {
+"A": "Sai thứ tự: tự xử lý trước, ra tòa sau cùng.",
+"B": "WTO là tranh chấp giữa các quốc gia, không phải giữa các công ty; và thứ tự cũng ngược.",
+"C": "Ra tòa là cao nhất, nên phải ở cuối."
+},
+"98": {
+"B": "Hòa giải có thể thực hiện ở nhiều nơi, không bắt buộc tại trọng tài.",
+"C": "Đặc điểm cưỡng chế như tòa án là của trọng tài, tòa án; hòa giải mang tính tự nguyện.",
+"D": "Hòa giải không phải một bên áp đặt."
+},
+"99": {
+"A": "Mỹ đang tăng kiểm soát, không tự do hóa hoàn toàn.",
+"B": "Mỹ và phương Tây chọn de-risking thay vì tách rời hoàn toàn (decoupling).",
+"C": "Không có cấm vận toàn diện; vẫn thương mại lớn, chỉ rào chặt công nghệ cốt lõi."
+},
+"100": {
+"A": "VN chưa thể độc quyền chip cao cấp.",
+"B": "Đây là rủi ro cần tránh, không phải cơ hội.",
+"D": "VN không tách khỏi cả hai nước; chủ trương là cân bằng."
+},
+"101": {
+"A": "Ưu đãi thuế cho xe điện là IRA.",
+"B": "CFIUS không đàm phán FTA.",
+"D": "Trợ cấp sản xuất chip là CHIPS Act."
+},
+"102": {
+"B": "Ngược lại: Mỹ muốn giảm phụ thuộc vào Trung Quốc.",
+"C": "Mỹ đang hạn chế, không tự do hóa hoàn toàn.",
+"D": "WTO không yêu cầu điều này; Mỹ còn viện dẫn ngoại lệ an ninh."
+},
+"103": {
+"B": "Lưu thông kép không chỉ hướng tới FDI Mỹ.",
+"C": "Lưu thông kép kết hợp cả nội địa, không chỉ xuất khẩu.",
+"D": "Trung Quốc không đóng cửa; vẫn mở rộng chuỗi cung ứng ra ngoài."
+},
+"104": {
+"A": "Đây là rủi ro có thật (được nêu trên slide); câu hỏi yêu cầu chọn cái KHÔNG phải rủi ro.",
+"C": "Đây là rủi ro có thật (được nêu trên slide); câu hỏi yêu cầu chọn cái KHÔNG phải rủi ro.",
+"D": "Đây là rủi ro có thật (được nêu trên slide); câu hỏi yêu cầu chọn cái KHÔNG phải rủi ro."
+},
+"105": {
+"A": "RCEP là FTA thương mại hàng hóa khu vực, không phải hiệp định kinh tế số.",
+"B": "BTA là hiệp định song phương Việt – Mỹ năm 2000.",
+"D": "IPEF là khuôn khổ do Mỹ khởi xướng, không phải hiệp định kinh tế số do Singapore định hình."
+}
+};
+QS.forEach(q=>{const m=XPQ[q.n]||{};q.x={};for(const l in m){q.x[q.o[L.indexOf(l)]]=m[l]}});
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let wrong = new Set(store.get('ngkt_wrong',[]));
+const saveWrong=()=>store.set('ngkt_wrong',[...wrong]);
+let wrongDocs = store.get('ngkt_wrong_docs',{});
+const saveWrongDocs=()=>store.set('ngkt_wrong_docs',wrongDocs);
+const nWD=()=>Object.keys(wrongDocs).length;
+function track(q,ok){
+  if(typeof q.n==='number'){ if(ok)wrong.delete(q.n); else wrong.add(q.n); return; }
+  if(q.k){ if(ok){ if(wrongDocs[q.k]){ wrongDocs[q.k].ok=(wrongDocs[q.k].ok||0)+1; if(wrongDocs[q.k].ok>=1) delete wrongDocs[q.k]; } }
+    else { const o=wrongDocs[q.k]||{q:q.q,c:q.c,w:q.w,xw:q.xw,e:q.e,ch:q.chi,miss:0}; if(!o.xw)o.xw=q.xw; o.miss++; o.ok=0; o.t=Date.now(); wrongDocs[q.k]=o; } }
+}
+const md = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+const shuffle = a => {a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app = document.getElementById('app');
+let S = null, timer = null;
+
+function home(){
+  clearInterval(timer); setTimeout(renderVisit,0);
+  app.innerHTML = `<h1>Trắc nghiệm Ngoại giao kinh tế</h1>
+  <p class="sub">${QS.length} câu · 13 chương · Đáp án và lời giải theo bộ ôn tập</p>
+  <div id="visit"></div>
+  <div class="modes ${V.me?'':'locked'}" id="modes">
+    <button class="mode" onclick="setupPractice()"><b>📘 Luyện tập theo chương</b><span>Chọn chương, làm từng câu, xem đáp án và lời giải ngay</span></button>
+    <button class="mode" onclick="startExam()"><b>📝 Thi thử 25 câu</b><span>Giống phần I đề thi: 25 câu ngẫu nhiên, 5 điểm, nộp bài mới chấm</span></button>
+    <button class="mode" onclick="setupDocs()"><b>📜 Văn bản & Đại hội</b><span>Quiz riêng về nghị quyết, chỉ thị, nghị định, quyết định và các kỳ Đại hội, trộn mới mỗi lần</span></button>
+    <button class="mode" onclick="startWrong()" ${wrong.size?'':'disabled style="opacity:.5;cursor:default"'}><b>🔁 Ôn câu làm sai</b><span>${wrong.size?wrong.size+' câu đang chờ ôn lại':'Chưa có câu sai nào'}</span></button>
+    <button class="mode" onclick="startWrongDocs()" ${nWD()?'':'disabled style="opacity:.5;cursor:default"'}><b>📌 Làm lại câu sai Văn bản & Đại hội</b><span>${nWD()?nWD()+' câu đang chờ làm lại':'Chưa có câu sai nào'}</span></button>
+  </div>`;
+}
+function setupPractice(){
+  if(!gate())return;
+  app.innerHTML = `<h1>Luyện tập theo chương</h1><p class="sub">Chọn phạm vi câu hỏi</p>
+  <div class="card"><div class="row" style="margin-bottom:14px"><select id="ch" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+  <option value="-1">Tất cả 13 chương (${QS.length} câu)</option>${CH.map((c,i)=>`<option value="${i}">${c} (${QS.filter(q=>q.ch==i).length} câu)</option>`).join('')}</select></div>
+  <label class="row muted" style="margin-bottom:16px"><input type="checkbox" id="rnd"> Xáo trộn thứ tự câu</label>
+  <div class="row"><button class="btn" onclick="startPractice()">Bắt đầu</button><button class="btn ghost" onclick="home()">Quay lại</button></div></div>`;
+}
+function begin(list, mode, title){
+  if(!gate())return;
+  S = {list, mode, title, i:0, ans:list.map(()=>[]), done:list.map(()=>false), start:Date.now()};
+  render();
+  if(mode==='exam'){timer=setInterval(()=>{const e=document.getElementById('clk');if(e)e.textContent=clock()},1000)}
+}
+function startPractice(){const c=+document.getElementById('ch').value;let l=QS.filter(q=>c<0||q.ch==c);if(document.getElementById('rnd').checked)l=shuffle(l);begin(l,'practice',c<0?'Tất cả các chương':CH[c])}
+function startExam(){begin(shuffle(QS).slice(0,25),'exam','Thi thử 25 câu')}
+function startWrong(){if(!wrong.size)return;begin(shuffle(QS.filter(q=>wrong.has(q.n))),'practice','Ôn câu làm sai')}
+function clock(){const s=Math.floor((Date.now()-S.start)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const same=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
+
+function render(){
+  const q=S.list[S.i], a=S.ans[S.i], done=S.done[S.i], ex=S.mode==='exam';
+  const answered=S.ans.filter(x=>x.length).length;
+  let opts=q.o.map((o,k)=>{const L_=L[k];let c='';
+    if(done){if(q.a.includes(L_))c='ok';else if(a.includes(L_))c='bad'}else if(a.includes(L_))c='sel';
+    return `<button class="opt ${c}" ${done?'disabled':''} onclick="pick('${L_}')"><span class="l">${L_}.</span><span>${md(o)}</span></button>`}).join('');
+  let fb='';
+  if(done){const r=same(a,q.a), X=q.x||{};
+    const picked=a.filter(l=>!q.a.includes(l)), missed=q.a.filter(l=>!a.includes(l));
+    let why='';
+    if(!r){
+      why+=picked.map(l=>`<div class="why"><b>Vì sao ${l} sai:</b> <i>${md(q.o[L.indexOf(l)])}</i><br>${md(X[q.o[L.indexOf(l)]]||'Phương án này không khớp với nội dung bài giảng; xem lời giải của đáp án đúng bên dưới.')}</div>`).join('');
+      if(!a.length) why+=`<div class="why">Bạn chưa chọn phương án nào.</div>`;
+      if(q.multi&&missed.length) why+=`<div class="why"><b>Bạn bỏ sót:</b> ${missed.map(l=>l+'. '+md(q.o[L.indexOf(l)])).join('; ')}</div>`;
+    }
+    const others=q.o.map((o,k)=>[L[k],o]).filter(([l])=>!q.a.includes(l)&&!picked.includes(l)&&X[q.o[L.indexOf(l)]]);
+    fb=`<div class="ex ${r?'':'w'}"><b>${r?'✅ Đúng':'❌ Sai'} — Đáp án: ${q.a.join(', ')}</b>${why}
+    <div class="why"><b>Vì sao ${q.a.join(', ')} đúng:</b> ${md(q.e)}</div>
+    ${others.length?`<details class="why"><summary>Giải thích ${r?'các phương án sai':'các phương án còn lại'}</summary>${others.map(([l,o])=>`<p><b>${l}.</b> <i>${md(o)}</i>: ${md(X[o])}</p>`).join('')}</details>`:''}</div>`}
+  let grid=S.list.map((x,k)=>{let c=S.ans[k].length?'a':'';if(S.done[k])c=same(S.ans[k],x.a)?'ok':'bad';return `<button class="${c} ${k==S.i?'cur':''}" onclick="go(${k})">${k+1}</button>`}).join('');
+  app.innerHTML=`<div class="top"><span><b>${S.title}</b></span><span>${ex?'⏱ <span id="clk">'+clock()+'</span> · ':''}${answered}/${S.list.length} đã trả lời</span></div>
+  <div class="bar"><i style="width:${(S.i+1)/S.list.length*100}%"></i></div>
+  <div class="card"><div class="qn">Câu ${S.i+1}/${S.list.length} · ${typeof q.n==='number'?'Câu gốc số '+q.n+' · ':''}${CH[q.ch].split(' – ')[0]}${q.multi?'<span class="tag">Chọn nhiều</span>':''}</div>
+  <p class="q">${md(q.q)}</p>${opts}${fb}
+  <div class="nav"><button class="btn ghost" onclick="go(${S.i-1})" ${S.i?'':'disabled'}>← Câu trước</button>
+  ${!ex&&!done?`<button class="btn" onclick="check()" ${a.length?'':'disabled'}>Kiểm tra</button>`:''}
+  ${S.i<S.list.length-1?`<button class="btn ${!ex&&!done?'ghost':''}" onclick="go(${S.i+1})">Câu sau →</button>`:(ex?`<button class="btn" onclick="submit()">Nộp bài</button>`:`<button class="btn" onclick="result()">Xem kết quả</button>`)}</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><span class="muted">Bảng câu hỏi</span>
+  <span class="row">${ex?'<button class="btn" onclick="submit()">Nộp bài</button>':''}<button class="btn ghost" onclick="if(confirmExit())home()">Thoát</button></span></div><div class="grid">${grid}</div></div>`;
+}
+function confirmExit(){return true}
+function pick(l){const q=S.list[S.i];if(S.done[S.i])return;let a=S.ans[S.i];
+  if(q.multi){a=a.includes(l)?a.filter(x=>x!=l):[...a,l].sort()}else a=[l];
+  S.ans[S.i]=a;if(S.mode==='practice'&&!q.multi){check();return}render()}
+function check(){const q=S.list[S.i];S.done[S.i]=true;track(q,same(S.ans[S.i],q.a));saveWrong();saveWrongDocs();render()}
+function go(k){if(k<0||k>=S.list.length)return;S.i=k;render();window.scrollTo(0,0)}
+function submit(){const left=S.ans.filter(x=>!x.length).length;
+  if(left&&!S.warned){S.warned=true;const b=document.querySelector('.card .row .btn');app.insertAdjacentHTML('afterbegin',`<div class="card" style="border-color:var(--bad)">Còn <b>${left}</b> câu chưa trả lời. Bấm <b>Nộp bài</b> lần nữa để nộp luôn.</div>`);return}
+  S.list.forEach((q,k)=>{S.done[k]=true;track(q,same(S.ans[k],q.a))});saveWrong();saveWrongDocs();clearInterval(timer);try{const ok=S.list.filter((q,k)=>same(S.ans[k],q.a)).length;logSheet('Nộp bài thi thử',ok+'/'+S.list.length+' câu đúng ('+(ok*0.2).toFixed(1)+'/5)')}catch(e){};result()}
+function result(){
+  const n=S.list.length,ok=S.list.filter((q,k)=>S.done[k]&&same(S.ans[k],q.a)).length,doneN=S.done.filter(Boolean).length;
+  const by={};S.list.forEach((q,k)=>{if(!S.done[k])return;by[q.ch]=by[q.ch]||[0,0];by[q.ch][1]++;if(same(S.ans[k],q.a))by[q.ch][0]++});
+  const ex=S.mode==='exam';
+  app.innerHTML=`<h1>Kết quả</h1><p class="sub">${S.title}${ex?' · thời gian '+clock():''}</p>
+  <div class="card"><div class="muted">${ex?'Điểm phần trắc nghiệm (thang 5)':'Số câu đúng'}</div>
+  <div class="score">${ex?(ok*0.2).toFixed(1)+' / 5':ok+' / '+doneN}</div><div class="muted">${ok}/${n} câu đúng${doneN<n?' · '+(n-doneN)+' câu chưa làm':''}</div></div>
+  <div class="card"><b>Theo chương</b><table><tr><th>Chương</th><th>Đúng</th></tr>${Object.keys(by).sort((a,b)=>a-b).map(c=>`<tr><td>${CH[c]}</td><td>${by[c][0]}/${by[c][1]}</td></tr>`).join('')}</table></div>
+  <div class="row"><button class="btn" onclick="S.i=0;render()">Xem lại từng câu</button>${S.list.some(q=>q.k)&&nWD()?`<button class="btn" onclick="startWrongDocs()">📌 Làm lại ${nWD()} câu sai Văn bản & Đại hội</button>`:''}<button class="btn ghost" onclick="home()">Về trang chính</button></div>`;
+}
+// ===== Quiz văn bản & Đại hội =====
+const G0=CH.length; CH.push('Văn bản của Đảng','Văn bản Nhà nước, Chính phủ','Văn bản Bộ Ngoại giao','Các kỳ Đại hội','Thực hiện, thay thế, "lần đầu"','Nội dung chi tiết văn bản');
+// [số hiệu, cơ quan, ngày, nội dung, nhóm 0 Đảng/1 NN-CP/2 BNG]
+const F=[
+['NQ 13 của Bộ Chính trị','Bộ Chính trị','5/1988','Chuyển từ đối đầu sang đấu tranh và hợp tác cùng tồn tại hòa bình, mở đường cho đa phương hóa, đa dạng hóa',0],
+['NQ 01-NQ/TW','Bộ Chính trị','18/11/1996','Mở rộng, nâng cao hiệu quả kinh tế đối ngoại giai đoạn 1996–2000',0],
+['NQ 07-NQ/TW','Bộ Chính trị','27/11/2001','Hội nhập kinh tế quốc tế; lần đầu yêu cầu CQĐD coi phục vụ phát triển kinh tế là nhiệm vụ hàng đầu',0],
+['NQ 36-NQ/TW','Bộ Chính trị','26/3/2004','Công tác đối với người Việt Nam ở nước ngoài (nay đã bị thay thế)',0],
+['CT 41-CT/TW','Ban Bí thư','15/4/2010','Chỉ thị riêng đầu tiên về tăng cường NGKT thời kỳ CNH-HĐH',0],
+['NQ 22-NQ/TW','Bộ Chính trị','10/4/2013','Hội nhập quốc tế – bước chuyển từ hội nhập KTQT sang hội nhập quốc tế toàn diện',0],
+['CT 45-CT/TW','Bộ Chính trị','19/5/2015','Tiếp tục thực hiện NQ 36 về công tác người Việt Nam ở nước ngoài',0],
+['NQ 50-NQ/TW','Bộ Chính trị','20/8/2019','Nâng cao chất lượng, hiệu quả hợp tác đầu tư nước ngoài',0],
+['CT 15-CT/TW','Ban Bí thư','10/8/2022','Công tác NGKT phục vụ phát triển đất nước đến năm 2030',0],
+['NQ 57-NQ/TW','Bộ Chính trị','22/12/2024','Đột phá phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số quốc gia',0],
+['NQ 59-NQ/TW','Bộ Chính trị','24/01/2025','Hội nhập quốc tế trong tình hình mới',0],
+['NQ 06-NQ/TW','Bộ Chính trị','19/5/2026','Triển khai đường lối đối ngoại của Đại hội XIV',0],
+['QĐ 198-QĐ/TW','','10/6/2026','Thành lập Ban Chỉ đạo Trung ương về đối ngoại và hội nhập quốc tế',0],
+['NQ 23-NQ/TW','Bộ Chính trị','02/8/2026','Công tác người Việt Nam ở nước ngoài: từ "vận động, chăm lo" sang "đồng hành, kiến tạo"',0],
+['QĐ 214-QĐ/TW','','18/8/2026','Chức năng, nhiệm vụ của Ban Chỉ đạo Trung ương về đối ngoại và HNQT',0],
+['Pháp lệnh về CQĐD (Lệnh 25-L/CTN)','Chủ tịch nước','15/12/1993','Pháp lệnh đầu tiên quy định tổ chức, chức năng của cơ quan đại diện',1],
+['QĐ 31/1998/QĐ-TTg','Thủ tướng Chính phủ','1998','Thành lập Ủy ban quốc gia về Hợp tác kinh tế quốc tế',1],
+['NĐ 08/2003/NĐ-CP','Chính phủ','10/2/2003','Văn bản pháp lý đầu tiên quy định cụ thể nhiệm vụ NGKT của cơ quan đại diện',1],
+['NĐ 21/2003/NĐ-CP','Chính phủ','10/3/2003','Chức năng BNG: chủ trì quản lý hoạt động phục vụ kinh tế của cơ quan đại diện',1],
+['QĐ 195/2003/QĐ-TTg','Thủ tướng Chính phủ','18/9/2003','Lập Quỹ hỗ trợ các hoạt động ngoại giao phục vụ kinh tế (nay đã bãi bỏ)',1],
+['Luật CQĐD số 33/2009/QH12','Quốc hội','2009','Thống nhất quản lý hoạt động đối ngoại của cơ quan đại diện, quy định nhiệm vụ NGKT',1],
+['QĐ 596/QĐ-TTg','Thủ tướng Chính phủ','23/4/2014','Thành lập Ban Chỉ đạo quốc gia về hội nhập quốc tế',1],
+['NQ 21/NQ-CP','Chính phủ','20/2/2023','Chương trình hành động thực hiện CT 15, gồm 7 nhóm nhiệm vụ',1],
+['NQ 153/NQ-CP','Chính phủ','31/5/2025','Chương trình hành động thực hiện NQ 59; gắn NGKT với ngoại giao công nghệ, an ninh kinh tế',1],
+['QĐ 21/2026/QĐ-TTg','Thủ tướng Chính phủ','30/4/2026','Danh mục 10 nhóm công nghệ chiến lược (thay QĐ 1131/2025)',1],
+['NĐ 306/2026/NĐ-CP','Chính phủ','03/8/2026 (hiệu lực)','Chức năng, nhiệm vụ, cơ cấu tổ chức Bộ Ngoại giao (24 đơn vị)',1],
+['CT 01/CTBT','Bộ trưởng Ngoại giao','18/1/2007','Bước ngoặt thống nhất nhận thức, khái niệm NGKT; 5 phương hướng',2],
+['Đề án 1225/THKT-NGKT','Bộ Ngoại giao','11/10/2010','Đề án triển khai CT 41-CT/TW',2],
+['CT 03/CTBT năm 2014','Bộ trưởng Ngoại giao','02/7/2014','Đẩy mạnh NGKT giai đoạn 2014–2015, 5 nhóm giải pháp',2],
+['CT 03/CTBT năm 2017','Bộ trưởng Ngoại giao','22/3/2017','NGKT vì phát triển bền vững 2017–2020; phương châm "Tham mưu – Triển khai – Đồng hành – Khởi xướng – Liên kết sâu rộng"',2],
+];
+const DH=[
+['Đại hội VI','1986','Đổi mới, lấy đổi mới kinh tế làm trọng tâm; tham gia phân công lao động quốc tế'],
+['Đại hội VII','1991','"Muốn là bạn với tất cả các nước"; đa phương hóa, đa dạng hóa quan hệ đối ngoại'],
+['Đại hội VIII','1996','Xây dựng nền kinh tế "mở", đẩy nhanh hội nhập kinh tế khu vực và quốc tế'],
+['Đại hội IX','2001','Sẵn sàng là bạn, đối tác tin cậy; CHỦ ĐỘNG hội nhập kinh tế quốc tế'],
+['Đại hội X','2006','Chủ động VÀ TÍCH CỰC hội nhập kinh tế quốc tế'],
+['Đại hội XI','2011','Chủ động và tích cực hội nhập QUỐC TẾ; lần đầu: trọng tâm của ngoại giao là phục vụ phát triển kinh tế'],
+['Đại hội XII','2016','Hội nhập quốc tế toàn diện, đồng bộ'],
+['Đại hội XIII','2021','Hội nhập quốc tế toàn diện, sâu rộng, linh hoạt, hiệu quả; nêu 3 trụ cột ngoại giao toàn diện'],
+['Đại hội XIV','2026','Đối ngoại, HNQT cùng QP–AN là nhiệm vụ "trọng yếu, thường xuyên"; mở đầu Kỷ nguyên vươn mình'],
+];
+// câu soạn sẵn: [câu hỏi, đúng, [sai x3], giải thích]
+const HAND=[
+['Văn bản nào của Chính phủ để thực hiện CT 15-CT/TW?','NQ 21/NQ-CP (20/2/2023)',['NQ 153/NQ-CP (31/5/2025)','NĐ 08/2003/NĐ-CP','QĐ 596/QĐ-TTg'],'CT 15 → NQ 21/NQ-CP; còn NQ 59 → NQ 153/NQ-CP.'],
+['Văn bản nào của Chính phủ để thực hiện NQ 59-NQ/TW?','NQ 153/NQ-CP (31/5/2025)',['NQ 21/NQ-CP (20/2/2023)','NĐ 306/2026/NĐ-CP','QĐ 21/2026/QĐ-TTg'],'NQ 59 → NQ 153/NQ-CP; còn CT 15 → NQ 21/NQ-CP.'],
+['NQ 36-NQ/TW (2004) về người Việt Nam ở nước ngoài nay đã được thay thế bởi:','NQ 23-NQ/TW (02/8/2026)',['CT 45-CT/TW (2015)','NQ 06-NQ/TW (2026)','NQ 59-NQ/TW (2025)'],'NQ 23 thay NQ 36. CT 45 (2015) chỉ là chỉ thị tiếp tục thực hiện NQ 36.'],
+['Quỹ hỗ trợ hoạt động ngoại giao phục vụ kinh tế (QĐ 195/2003) đã bị bãi bỏ bởi:','QĐ 35/2021/QĐ-TTg',['NĐ 306/2026/NĐ-CP','QĐ 21/2026/QĐ-TTg','NQ 153/NQ-CP'],'QĐ 35/2021/QĐ-TTg (24/11/2021) bãi bỏ QĐ 195/2003; nay BNG trực tiếp quản lý kinh phí NGKT.'],
+['QĐ 21/2026/QĐ-TTg về 10 nhóm công nghệ chiến lược thay thế văn bản nào?','QĐ 1131/QĐ-TTg (2025)',['QĐ 596/QĐ-TTg (2014)','QĐ 31/1998/QĐ-TTg','QĐ 195/2003/QĐ-TTg'],'QĐ 21/2026 thay QĐ 1131/2025 và bổ sung nhóm đường sắt tốc độ cao.'],
+['NĐ 306/2026/NĐ-CP về chức năng Bộ Ngoại giao thay thế nghị định nào?','NĐ 28/2025/NĐ-CP',['NĐ 81/2022/NĐ-CP','NĐ 08/2003/NĐ-CP','NĐ 26/2017/NĐ-CP'],'Chuỗi: NĐ 15/2008 → 58/2013 → 26/2017 → 81/2022 → 28/2025 → 306/2026.'],
+['Đề án 1225/THKT-NGKT (2010) của BNG nhằm triển khai văn bản nào?','CT 41-CT/TW',['CT 15-CT/TW','CT 01/CTBT','NQ 07-NQ/TW'],'Đề án 1225 (11/10/2010) triển khai CT 41 (15/4/2010).'],
+['Chỉ thị RIÊNG ĐẦU TIÊN của Ban Bí thư về ngoại giao kinh tế là:','CT 41-CT/TW (2010)',['CT 15-CT/TW (2022)','CT 01/CTBT (2007)','CT 45-CT/TW (2015)'],'CT 41 là chỉ thị riêng đầu tiên. CT 01/CTBT là của Bộ trưởng Ngoại giao, không phải Ban Bí thư.'],
+['Văn bản pháp lý ĐẦU TIÊN quy định cụ thể nhiệm vụ NGKT của cơ quan đại diện:','NĐ 08/2003/NĐ-CP',['Pháp lệnh CQĐD 1993','Luật CQĐD 33/2009/QH12','NĐ 21/2003/NĐ-CP'],'Pháp lệnh 1993 là pháp lệnh đầu tiên về CQĐD nói chung, chưa cụ thể nhiệm vụ NGKT.'],
+['Văn bản LẦN ĐẦU yêu cầu CQĐD coi phục vụ phát triển kinh tế là nhiệm vụ hàng đầu:','NQ 07-NQ/TW (2001)',['NQ 01-NQ/TW (1996)','CT 41-CT/TW (2010)','NQ 22-NQ/TW (2013)'],'NQ 07-NQ/TW ngày 27/11/2001 về hội nhập kinh tế quốc tế.'],
+['Đại hội LẦN ĐẦU xác định "trọng tâm của ngoại giao là phục vụ phát triển kinh tế":','Đại hội XI (2011)',['Đại hội X (2006)','Đại hội XII (2016)','Đại hội XIV (2026)'],'Đại hội XI (2011).'],
+['Đại hội LẦN ĐẦU xác định đối ngoại cùng QP–AN là nhiệm vụ "trọng yếu, thường xuyên":','Đại hội XIV (2026)',['Đại hội XIII (2021)','Đại hội XI (2011)','Đại hội XII (2016)'],'Đại hội XIV (1/2026), mở đầu Kỷ nguyên vươn mình.'],
+['Văn bản đánh dấu thống nhất tên gọi "ngoại giao kinh tế" (2007):','CT 01/CTBT (18/1/2007)',['CT 41-CT/TW (15/4/2010)','NQ 07-NQ/TW (2001)','CT 03/CTBT (2014)'],'CT 01/CTBT của Bộ trưởng Ngoại giao ngày 18/1/2007.'],
+['Ban Chỉ đạo Trung ương về đối ngoại và HNQT có Cơ quan Thường trực là:','Đảng ủy Bộ Ngoại giao',['Văn phòng Chính phủ','Bộ Công Thương','Bộ Công an'],'Theo QĐ 198 và QĐ 214 năm 2026. Bộ Công an là thường trực Ban Chỉ đạo 57.'],
+['Tiền thân xa nhất của Ban Chỉ đạo TW về đối ngoại và HNQT là Ủy ban quốc gia về Hợp tác KTQT, lập theo:','QĐ 31/1998/QĐ-TTg',['QĐ 596/QĐ-TTg (2014)','QĐ 195/2003/QĐ-TTg','QĐ 198-QĐ/TW (2026)'],'1998: Ủy ban QG về Hợp tác KTQT; 2014: Ban Chỉ đạo QG về HNQT (QĐ 596); 2026: Ban Chỉ đạo TW (QĐ 198).'],
+];
+const ISS=['Bộ Chính trị','Ban Bí thư','Chính phủ','Thủ tướng Chính phủ','Quốc hội','Bộ trưởng Ngoại giao','Chủ tịch nước'];
+let GID=0;
+function mk(q,correct,wrongs,expl,ch,xs){
+  const opts=shuffle([correct,...wrongs.slice(0,3)]); const a=L[opts.indexOf(correct)];
+  const w=wrongs.slice(0,3), xw=(xs||[]).slice(0,3), x={}; w.forEach((o,i)=>{if(xw[i])x[o]=xw[i]});
+  return {n:'g'+(GID++),ch:G0+ch,q,o:opts,a:[a],e:expl,multi:false,k:q+'||'+correct,c:correct,w,xw,x,chi:ch};
+}
+const pick3=(arr,ex)=>shuffle(arr.filter(x=>x!==ex)).slice(0,3);
+const yr=d=>+String(d).match(/(\d{4})/)[1];
+function genDoc(f){
+  const [doc,iss,date,cont,g]=f, pool=F.filter(x=>x!==f), same=pool.filter(x=>x[4]===g), src=(same.length>=3?same:pool);
+  const ex=`${doc}${iss?' ('+iss+')':''}, ${date}: ${cont}.`;
+  const types=['c2d','d2c','date']; if(iss) types.push('iss');
+  const t=types[Math.floor(Math.random()*types.length)];
+  const byName=n=>F.find(x=>x[0]===n), byCont=c=>F.find(x=>x[3]===c), byDate=d=>F.filter(x=>x[2]===d).map(x=>x[0]);
+  if(t==='c2d'){const w=pick3(src.map(x=>x[0]),doc);return mk(`Văn bản nào có nội dung: "${cont}"?`,doc,w,ex,g,w.map(n=>{const f2=byName(n);return `${n}${f2[1]?' ('+f2[1]+')':''}, ${f2[2]}, có nội dung khác: ${f2[3]}. Văn bản đề bài hỏi là ${doc} (${date}).`}))}
+  if(t==='d2c'){const w=pick3(src.map(x=>x[3]),cont);return mk(`${doc} có nội dung chính là:`,cont,w,ex,g,w.map(c=>{const f2=byCont(c);return `Nội dung này thuộc ${f2[0]} (${f2[2]}), không phải ${doc}.`}))}
+  if(t==='date'){const w=pick3([...new Set(pool.map(x=>x[2]))],date);return mk(`${doc} được ban hành vào thời điểm nào?`,date,w,ex,g,w.map(d=>`${d} là thời điểm của ${byDate(d).join(', ')}, không phải ${doc} (${date}).`))}
+  const w=pick3(ISS,iss), ex2=n=>{const l=F.filter(x=>x[1]===n).slice(0,2).map(x=>x[0]);return l.length?` ${n} ban hành các văn bản như ${l.join(', ')}.`:''};
+  return mk(`Cơ quan nào ban hành ${doc}?`,iss,w,ex,g,w.map(n=>`${doc} do ${iss} ban hành, không phải ${n}.${ex2(n)}${/-CT\/TW/.test(doc)?' Mẹo: chỉ thị "-CT/TW" thường do Ban Bí thư hoặc Bộ Chính trị ban hành.':''}${/\/CTBT/.test(doc)?' Mẹo: "CTBT" nghĩa là chỉ thị của Bộ trưởng (Ngoại giao).':''}`))
+}
+function genDH(d){
+  const t=Math.floor(Math.random()*3), ex=`${d[0]} (${d[1]}): ${d[2]}.`;
+  const by=(i,v)=>DH.find(x=>x[i]===v);
+  if(t===0){const w=pick3(DH.map(x=>x[0]),d[0]);return mk(`Chủ trương "${d[2]}" gắn với:`,d[0],w,ex,3,w.map(n=>{const o=by(0,n);return `${n} (${o[1]}) có chủ trương khác: ${o[2]}.`}))}
+  if(t===1){const w=pick3(DH.map(x=>x[2]),d[2]);return mk(`${d[0]} có chủ trương then chốt nào?`,d[2],w,ex,3,w.map(c=>{const o=by(2,c);return `Chủ trương này thuộc ${o[0]} (${o[1]}), không phải ${d[0]}.`}))}
+  const w=pick3(DH.map(x=>x[1]),d[1]);return mk(`${d[0]} diễn ra năm nào?`,d[1],w,ex,3,w.map(y=>{const o=by(1,y);return `${y} là năm của ${o[0]} (${o[2]}). Mẹo: từ ĐH VI (1986), các kỳ Đại hội cách nhau 5 năm.`}));
+}
+// câu nội dung chi tiết văn bản
+const HAND2=[
+['Theo NQ 59-NQ/TW, đối ngoại và hội nhập quốc tế cùng với lĩnh vực nào là nhiệm vụ trọng yếu, thường xuyên?','Quốc phòng – an ninh',['Kinh tế – xã hội','Khoa học – công nghệ','Văn hóa – giáo dục'],'Quan điểm 1 của NQ 59: cùng QP–AN, đối ngoại và HNQT là nhiệm vụ trọng yếu, thường xuyên; bảo vệ Tổ quốc từ sớm, từ xa.'],
+['Theo NQ 59-NQ/TW, Tổ quốc cần được bảo vệ:','Từ sớm, từ xa',['Từ gốc, từ sớm','Từ cơ sở, từ biên giới','Từ xa, từ trong lòng địch'],'Quan điểm 1 của NQ 59.'],
+['Theo NQ 59-NQ/TW, ngoại lực có vai trò:','Quan trọng',['Quyết định','Then chốt','Thứ yếu'],'Nội lực có vai trò quyết định, ngoại lực là quan trọng (quan điểm 3).'],
+['Phương châm nào được NQ 59-NQ/TW nêu đối với hội nhập quốc tế?','Vừa hợp tác, vừa đấu tranh',['Hợp tác là chính, đấu tranh là phụ','Chỉ hợp tác, tránh đối đầu','Đấu tranh để hợp tác'],'Quan điểm 4: vừa hợp tác, vừa đấu tranh; chuyển từ "xin nhận, gia nhập, tham gia" sang "chủ động đóng góp, xây dựng, định hình".'],
+['Mục tiêu đến giữa thế kỷ XXI theo NQ 59-NQ/TW là Việt Nam trở thành:','Nước phát triển, thu nhập cao, theo định hướng XHCN',['Nước đang phát triển có công nghiệp hiện đại, thu nhập trung bình cao','Nước công nghiệp theo hướng hiện đại','Nước thu nhập trung bình cao'],'"Nước đang phát triển có công nghiệp hiện đại, thu nhập trung bình cao" là mục tiêu năm 2030.'],
+['Theo kết quả được NQ 59-NQ/TW tổng kết, Việt Nam thuộc nhóm:','32 nền kinh tế lớn nhất thế giới',['20 nền kinh tế lớn nhất thế giới','40 nền kinh tế lớn nhất thế giới','50 nền kinh tế lớn nhất thế giới'],'NQ 59: top 32 nền kinh tế lớn nhất; quy mô gấp khoảng 100 lần năm 1986; top 20 về thương mại, top 20 thu hút FDI, top 10 nhận kiều hối.'],
+['Theo NQ 59-NQ/TW, thu nhập bình quân đầu người của Việt Nam đã tăng từ dưới 100 USD lên khoảng:','5.000 USD',['2.500 USD','10.000 USD','7.500 USD'],'NQ 59 tổng kết thu nhập bình quân từ dưới 100 USD lên khoảng 5.000 USD.'],
+['CT 41-CT/TW xác định NGKT là nhiệm vụ:','Trọng tâm, thường xuyên',['Trọng yếu, thường xuyên','Hàng đầu, cấp bách','Chiến lược, lâu dài'],'Bẫy: "trọng yếu, thường xuyên" là của Đại hội XIV và NQ 59 (nói về đối ngoại, HNQT).'],
+['Nhiệm vụ nào thuộc CT 41-CT/TW (2010)?','Đưa quan hệ kinh tế vào chiều sâu, tạo đan xen lợi ích',['Thành lập Ban Chỉ đạo Trung ương về đối ngoại và HNQT','Xác định 10 nhóm công nghệ chiến lược','Lập Quỹ hỗ trợ hoạt động ngoại giao phục vụ kinh tế'],'5 nhiệm vụ của CT 41: đưa QH KT vào chiều sâu, đan xen lợi ích; đưa nội dung KT vào đối ngoại các cấp; nghiên cứu dự báo; phối hợp hỗ trợ ngành, địa phương, DN; chính sách với người VN ở nước ngoài.'],
+['Theo CT 15-CT/TW, cơ quan chủ trì xây dựng kế hoạch NGKT và định kỳ báo cáo Ban Bí thư là:','Ban cán sự đảng Bộ Ngoại giao',['Ban cán sự đảng Bộ Công Thương','Văn phòng Chính phủ','Ban Chính sách, chiến lược Trung ương'],'CT 15 (10/8/2022) giao Ban cán sự đảng BNG chủ trì.'],
+['NQ 21/NQ-CP (2023) thực hiện CT 15 gồm bao nhiêu nhóm nhiệm vụ?','7',['5','6','10'],'7 nhóm: nâng nhận thức; mở rộng QH, tạo đan xen lợi ích; nâng chất lượng HNKTQT; thu hút nguồn lực cho động lực tăng trưởng; người dân, địa phương, DN là trung tâm; nghiên cứu, dự báo; phối hợp liên ngành.'],
+['Theo NQ 21/NQ-CP, chủ thể được lấy làm trung tâm của NGKT là:','Người dân, địa phương, doanh nghiệp',['Bộ Ngoại giao và cơ quan đại diện','Các tập đoàn kinh tế nhà nước','Các nhà đầu tư nước ngoài'],'Nhóm nhiệm vụ (v) của NQ 21/NQ-CP.'],
+['NQ 153/NQ-CP (2025) gắn NGKT với:','Ngoại giao công nghệ, ngoại giao số và an ninh kinh tế',['Ngoại giao vắc-xin và y tế','Ngoại giao quốc phòng','Ngoại giao văn hóa và thể thao'],'NQ 153/NQ-CP thực hiện NQ 59: nâng vai trò CQĐD, gắn NGKT với ngoại giao công nghệ, ngoại giao số, an ninh kinh tế, đa dạng thị trường.'],
+['CT 01/CTBT (18/1/2007) đề ra bao nhiêu phương hướng NGKT?','5',['3','7','10'],'5 phương hướng: gắn chính trị đối ngoại với KTĐN; triển khai nhiệm vụ sau gia nhập WTO; thông tin, dự báo; hỗ trợ bộ, ngành, DN; vận động người VN ở nước ngoài.'],
+['Phương hướng nào thuộc CT 01/CTBT năm 2007?','Triển khai nhiệm vụ sau khi Việt Nam gia nhập WTO',['Triển khai Nghị quyết 57 về khoa học, công nghệ','Ứng phó với thuế đối ứng của Hoa Kỳ','Thực hiện cơ chế CBAM của EU'],'CT 01/CTBT ra đời ngay sau khi VN gia nhập WTO (11/1/2007).'],
+['CT 03/CTBT năm 2014 đề ra:','5 nhóm giải pháp cho giai đoạn 2014–2015',['7 nhiệm vụ cho giai đoạn 2017–2020','10 nội dung NGKT','5 phương hướng sau gia nhập WTO'],'CT 03/CTBT 2014: 5 nhóm giải pháp. CT 03/CTBT 2017: phương châm 5 chữ và 7 nhiệm vụ.'],
+['CT 03/CTBT năm 2017 có chủ đề:','NGKT vì phát triển bền vững giai đoạn 2017–2020',['Đẩy mạnh NGKT giai đoạn 2014–2015','NGKT phục vụ phát triển đất nước đến 2030','Thống nhất khái niệm NGKT'],'CT 03/CTBT ngày 22/3/2017.'],
+['Theo NĐ 306/2026/NĐ-CP, Bộ Ngoại giao có bao nhiêu vụ khu vực?','5',['3','4','6'],'5 vụ khu vực: Châu Âu; Châu Mỹ; Đông Bắc Á; Đông Nam Á – Nam Á – Nam Thái Bình Dương; Trung Đông – Châu Phi.'],
+['Đơn vị nào KHÔNG thuộc cơ cấu Bộ Ngoại giao theo NĐ 306/2026/NĐ-CP?','Cục Xúc tiến thương mại',['Học viện Ngoại giao','Ủy ban Nhà nước về người Việt Nam ở nước ngoài','Sở Ngoại vụ TP. Hồ Chí Minh'],'Cục Xúc tiến thương mại thuộc Bộ Công Thương. Học viện Ngoại giao, UBNN về người VN ở NN, Sở Ngoại vụ TP.HCM đều thuộc BNG.'],
+['QĐ 21/2026/QĐ-TTg ban hành danh mục 10 nhóm công nghệ chiến lược kèm theo bao nhiêu sản phẩm công nghệ chiến lược?','30',['10','20','50'],'QĐ 21/2026 (ký 30/4/2026, hiệu lực 1/7/2026): 10 nhóm công nghệ, 30 sản phẩm.'],
+['QĐ 21/2026/QĐ-TTg có hiệu lực từ ngày:','1/7/2026',['30/4/2026','03/8/2026','1/1/2026'],'Ký ngày 30/4/2026, hiệu lực 1/7/2026.'],
+['Theo QĐ 21/2026/QĐ-TTg, trí tuệ nhân tạo (AI) thuộc nhóm công nghệ chiến lược nào?','Công nghệ số',['Robot và tự động hóa','An ninh mạng và lượng tử','Chip bán dẫn'],'Nhóm 1 – công nghệ số: AI, dữ liệu lớn, bản sao số, đám mây, điện toán biên, IoT, blockchain.'],
+['Ban Chỉ đạo Trung ương về đối ngoại và HNQT (QĐ 198-QĐ/TW) có bao nhiêu ủy viên?','37',['25','30','45'],'Trưởng ban: TBT, CTN Tô Lâm; Phó Trưởng ban Thường trực: Thủ tướng; 37 ủy viên.'],
+['Phó Trưởng ban Thường trực Ban Chỉ đạo Trung ương về đối ngoại và HNQT là:','Thủ tướng Chính phủ',['Chủ tịch Quốc hội','Bộ trưởng Ngoại giao','Thường trực Ban Bí thư'],'Chủ tịch QH và Thường trực Ban Bí thư là Phó Trưởng ban; Thủ tướng là Phó Trưởng ban Thường trực.'],
+['Theo QĐ 214-QĐ/TW, Ban Chỉ đạo Trung ương về đối ngoại và HNQT họp định kỳ:','6 tháng một lần',['3 tháng một lần','1 năm một lần','Hằng tháng'],'Ban Chỉ đạo họp 6 tháng/lần; Thường trực Ban Chỉ đạo họp 3 tháng/lần.'],
+['NQ 23-NQ/TW (2026) xác định vị trí mới của kiều bào là:','Từ đối tượng thụ hưởng chính sách thành chủ thể tham gia',['Từ chủ thể tham gia thành đối tượng thụ hưởng','Đối tượng vận động, tập hợp','Lực lượng hỗ trợ ngoại giao nhân dân'],'NQ 23 chuyển tư duy từ "vận động, tập hợp, chăm lo" sang "đồng hành, kiến tạo".'],
+['Theo bối cảnh của NQ 23-NQ/TW, kiều hối về Việt Nam năm 2025 đạt khoảng:','17,7 tỷ USD',['2,3 tỷ USD','10 tỷ USD','25 tỷ USD'],'Kiều hối tăng từ 2,3 tỷ USD (2004, thời NQ 36) lên 17,7 tỷ USD (2025); hơn 6,5 triệu kiều bào.'],
+['NQ 57-NQ/TW đặt mục tiêu kinh tế số đến năm 2030 đạt:','Tối thiểu 30% GDP',['Khoảng 14% GDP','Tối thiểu 50% GDP','Tối thiểu 20% GDP'],'NQ 57: 30% GDP năm 2030, 50% năm 2045. Năm 2025 kinh tế số mới hơn 14% GDP.'],
+['Theo NQ 07-NQ/TW (2001), Chính phủ thành lập:','Ủy ban quốc gia về hợp tác kinh tế quốc tế',['Ban Chỉ đạo quốc gia về hội nhập quốc tế','Quỹ hỗ trợ ngoại giao phục vụ kinh tế','Vụ Ngoại giao kinh tế'],'NQ 07 yêu cầu xây dựng chiến lược tổng thể hội nhập và lập Ủy ban QG về hợp tác KTQT.'],
+['NQ 01-NQ/TW (1996) chủ trương chuẩn bị tham gia đầy đủ:','APEC và WTO',['CPTPP và RCEP','ASEAN và ASEM','EVFTA và UKVFTA'],'NQ 01-NQ/TW (18/11/1996) về mở rộng, nâng cao hiệu quả KTĐN 1996–2000.'],
+['Luật Cơ quan đại diện số 33/2009/QH12 đã được sửa đổi bởi:','Luật 19/2017/QH14 và Luật 08/2026/QH16',['Luật 08/2026/QH16 duy nhất','NĐ 306/2026/NĐ-CP','Pháp lệnh 1993'],'Luật CQĐD hiệu lực 02/9/2009; sửa đổi năm 2017 và năm 2026.'],
+['NĐ 08/2003/NĐ-CP giao cơ quan nào chủ trì quản lý nhà nước về hoạt động của CQĐD phục vụ phát triển kinh tế?','Bộ Ngoại giao',['Bộ Công Thương','Bộ Kế hoạch và Đầu tư','Văn phòng Chính phủ'],'NĐ 08/2003: văn bản pháp lý đầu tiên quy định nhiệm vụ NGKT cụ thể cho CQĐD, BNG chủ trì.'],
+['NQ 50-NQ/TW (2019) được ban hành chủ yếu vì:','Thể chế về đầu tư nước ngoài chưa theo kịp yêu cầu, cần nâng chất lượng hợp tác ĐTNN',['Việt Nam chuẩn bị gia nhập WTO','Cần thành lập Ban Chỉ đạo về hội nhập quốc tế','Cần thay thế NQ 36 về kiều bào'],'NQ 50 (20/8/2019): hoàn thiện thể chế, nâng cao chất lượng, hiệu quả hợp tác đầu tư nước ngoài.'],
+];
+// Giải thích từng phương án sai cho HAND (cùng thứ tự với mảng sai của mỗi câu)
+const XH=[
+['NQ 153/NQ-CP (31/5/2025) là chương trình hành động thực hiện NQ 59-NQ/TW, không phải CT 15.','NĐ 08/2003 quy định nhiệm vụ NGKT của CQĐD, ra đời trước CT 15 gần 20 năm.','QĐ 596/QĐ-TTg (2014) thành lập Ban Chỉ đạo quốc gia về hội nhập quốc tế.'],
+['NQ 21/NQ-CP (2023) thực hiện CT 15-CT/TW, không phải NQ 59. Mẹo nhớ: \"15 → 21, 59 → 153\".','NĐ 306/2026 quy định chức năng, cơ cấu Bộ Ngoại giao, không phải chương trình hành động.','QĐ 21/2026/QĐ-TTg là danh mục 10 nhóm công nghệ chiến lược.'],
+['CT 45-CT/TW (2015) chỉ là chỉ thị tiếp tục thực hiện NQ 36, không thay thế NQ 36.','NQ 06-NQ/TW (2026) triển khai đường lối đối ngoại của Đại hội XIV.','NQ 59 (2025) về hội nhập quốc tế, không phải về kiều bào.'],
+['NĐ 306/2026 quy định chức năng Bộ Ngoại giao; Quỹ đã bị bãi bỏ từ năm 2021.','QĐ 21/2026 là danh mục công nghệ chiến lược, không liên quan tới Quỹ.','NQ 153/NQ-CP (2025) thực hiện NQ 59; Quỹ đã bị bãi bỏ từ năm 2021 (QĐ 35/2021).'],
+['QĐ 596/2014 thành lập Ban Chỉ đạo quốc gia về HNQT, không phải danh mục công nghệ.','QĐ 31/1998 thành lập Ủy ban quốc gia về Hợp tác KTQT.','QĐ 195/2003 lập Quỹ hỗ trợ ngoại giao phục vụ kinh tế (nay đã bãi bỏ).'],
+['NĐ 81/2022 là bản trước nữa; NĐ 81/2022 đã bị NĐ 28/2025 thay thế, rồi NĐ 28/2025 mới bị NĐ 306/2026 thay.','NĐ 08/2003 quy định nhiệm vụ NGKT của CQĐD, không phải nghị định về chức năng Bộ.','NĐ 26/2017 là bản cũ hơn trong chuỗi 15/2008 → 58/2013 → 26/2017 → 81/2022 → 28/2025 → 306/2026.'],
+['CT 15 (2022) ra đời sau Đề án 1225 (2010) 12 năm.','CT 01/CTBT (2007) là chỉ thị của Bộ trưởng, có trước; Đề án 1225 triển khai CT 41.','NQ 07 (2001) về hội nhập kinh tế quốc tế.'],
+['CT 15 (2022) là chỉ thị thứ hai, thay CT 41.','CT 01/CTBT là của Bộ trưởng Ngoại giao, không phải của Ban Bí thư.','CT 45 (2015) là chỉ thị về công tác người Việt Nam ở nước ngoài, của Bộ Chính trị.'],
+['Pháp lệnh 1993 là văn bản đầu tiên về tổ chức, chức năng CQĐD nói chung, chưa quy định cụ thể nhiệm vụ NGKT.','Luật CQĐD 2009 ra đời sau NĐ 08/2003.','NĐ 21/2003 quy định chức năng của Bộ Ngoại giao, không phải nhiệm vụ của CQĐD.'],
+['NQ 01 (1996) về mở rộng kinh tế đối ngoại, chưa giao nhiệm vụ \"hàng đầu\" cho CQĐD.','CT 41 (2010) ra đời sau NQ 07; nó là chỉ thị riêng đầu tiên về NGKT, nhưng không phải lần đầu nêu ý này.','NQ 22 (2013) về hội nhập quốc tế toàn diện, sau NQ 07.'],
+['ĐH X (2006) nhấn mạnh \"chủ động và tích cực hội nhập KTQT\", chưa nêu trọng tâm của ngoại giao.','ĐH XII (2016) kế thừa quan điểm, không phải lần đầu nêu.','ĐH XIV (2026) gắn với \"trọng yếu, thường xuyên\".'],
+['ĐH XIII (2021) nêu ba trụ cột ngoại giao, chưa dùng \"trọng yếu, thường xuyên\" ở tầm Đại hội.','ĐH XI (2011) nêu \"trọng tâm của ngoại giao là phục vụ phát triển kinh tế\".','ĐH XII (2016) gắn với \"hội nhập toàn diện, đồng bộ\".'],
+['CT 41 (2010) ra đời sau, khi tên gọi \"NGKT\" đã được thống nhất từ năm 2007.','NQ 07 (2001) còn dùng cách gọi \"ngoại giao phục vụ kinh tế\".','CT 03/CTBT năm 2014 là chỉ thị đẩy mạnh NGKT 2014–2015, sau mốc 2007.'],
+['Văn phòng Chính phủ không phải Cơ quan Thường trực của Ban Chỉ đạo.','Bộ Công Thương là thành viên, không phải thường trực.','Bộ Công an là Cơ quan Thường trực của Ban Chỉ đạo 57 (KH-CN, chuyển đổi số), không phải của Ban Chỉ đạo đối ngoại.'],
+['QĐ 596/2014 lập Ban Chỉ đạo quốc gia về HNQT, tức bước trung gian; tiền thân xa nhất là Ủy ban năm 1998.','QĐ 195/2003 lập Quỹ hỗ trợ, không phải một cơ quan chỉ đạo.','QĐ 198-QĐ/TW (2026) là văn bản lập chính Ban Chỉ đạo TW hiện nay, không phải tiền thân.'],
+];
+const XH2=[
+['NQ 59 không gắn \"trọng yếu, thường xuyên\" với kinh tế – xã hội; cặp được nêu là đối ngoại, HNQT cùng quốc phòng – an ninh.','KH-CN là chủ đề đột phá của NQ 57, không phải vế đi kèm trong quan điểm 1 của NQ 59.','Văn hóa – giáo dục không có trong quan điểm 1 của NQ 59.'],
+['\"Từ gốc\" là cách nói của phòng, chống tham nhũng; NQ 59 dùng \"từ sớm, từ xa\".','\"Từ cơ sở\" không phải công thức của NQ 59.','\"Từ trong lòng địch\" không có trong NQ 59.'],
+['\"Quyết định\" là vai trò của NỘI lực; ngoại lực chỉ là \"quan trọng\".','\"Then chốt\" không phải từ NQ 59 dùng cho ngoại lực.','Ngoại lực không bị coi là thứ yếu; NQ 59 khẳng định nó quan trọng.'],
+['NQ 59 không xếp thứ bậc chính – phụ giữa hợp tác và đấu tranh, mà nói \"vừa hợp tác, vừa đấu tranh\".','Chỉ hợp tác là bỏ mất mặt đấu tranh để bảo vệ lợi ích.','Đảo quan hệ: NQ 59 đặt hai mặt song song, không coi đấu tranh là phương tiện để hợp tác.'],
+['Đây là mục tiêu năm 2030, không phải giữa thế kỷ XXI (2045).','\"Nước công nghiệp theo hướng hiện đại\" là mục tiêu cũ của các kỳ Đại hội trước.','Thu nhập trung bình cao là mốc 2030; mục tiêu 2045 là thu nhập cao.'],
+['20 là thứ hạng về thương mại và về thu hút FDI, không phải quy mô nền kinh tế (32).','Con số không khớp; NQ 59 nêu top 32.','Con số không khớp; NQ 59 nêu top 32.'],
+['2.500 USD là mức của khoảng năm 2015, chưa phải con số NQ 59 tổng kết (~5.000 USD).','10.000 USD là mục tiêu tương lai, chưa đạt.','Con số không khớp; NQ 59 nêu khoảng 5.000 USD.'],
+['\"Trọng yếu, thường xuyên\" là của ĐH XIV và NQ 59, nói về đối ngoại, HNQT; CT 41 dùng \"trọng tâm, thường xuyên\".','\"Hàng đầu\" là chữ của NQ 07 (2001) dành cho CQĐD.','Không phải cách diễn đạt của CT 41.'],
+['Ban Chỉ đạo TW về đối ngoại được lập năm 2026 (QĐ 198), không thuộc CT 41.','10 nhóm công nghệ chiến lược là QĐ 21/2026/QĐ-TTg.','Quỹ được lập năm 2003 (QĐ 195), trước CT 41.'],
+['Bộ Công Thương phối hợp, nhưng CT 15 giao Ban cán sự đảng BNG chủ trì.','Văn phòng Chính phủ không được giao chủ trì.','Ban Chính sách, chiến lược TW không được giao chủ trì.'],
+['Số này nhầm với các văn bản khác (CT 01/CTBT có 5 phương hướng); NQ 21 có 7 nhóm.','Con số không khớp; NQ 21 có 7 nhóm nhiệm vụ.','10 là số nội dung NGKT (lý luận chương 1), không phải số nhóm nhiệm vụ của NQ 21.'],
+['BNG và CQĐD là lực lượng triển khai, không phải \"trung tâm\".','NQ 21 nói doanh nghiệp nói chung, không riêng tập đoàn nhà nước.','Nhà đầu tư nước ngoài là đối tác, không phải chủ thể trung tâm.'],
+['Ngoại giao vắc-xin là trọng tâm thời COVID (2021), không phải nội dung của NQ 153.','Ngoại giao quốc phòng không phải nội dung NQ 153 gắn với NGKT.','Ngoại giao văn hóa là một lĩnh vực riêng, không phải điểm mới của NQ 153.'],
+['Con số không khớp; CT 01/CTBT có 5 phương hướng.','7 là số nhiệm vụ của CT 03/CTBT 2017.','10 là số nội dung NGKT (lý luận), không phải số phương hướng của CT 01.'],
+['NQ 57 ra đời năm 2024, sau CT 01 (2007) 17 năm.','Thuế đối ứng của Mỹ là chuyện năm 2025.','CBAM của EU áp dụng từ 2023 trở đi.'],
+['7 nhiệm vụ là của CT 03/CTBT năm 2017, không phải 2014.','\"10 nội dung NGKT\" là phần lý luận chung, không phải nội dung của một chỉ thị.','5 phương hướng sau gia nhập WTO là CT 01/CTBT năm 2007.'],
+['Đẩy mạnh NGKT 2014–2015 là CT 03/CTBT năm 2014.','\"Đến 2030\" là CT 15-CT/TW (2022) của Ban Bí thư.','Thống nhất khái niệm NGKT là CT 01/CTBT năm 2007.'],
+['Ít hơn thực tế; NĐ 306 có 5 vụ khu vực.','Thiếu một vụ; NĐ 306 có 5 vụ khu vực.','Nhiều hơn thực tế; NĐ 306 có 5 vụ khu vực.'],
+['Học viện Ngoại giao là đơn vị sự nghiệp thuộc BNG, nên không phải đáp án.','UBNN về người Việt Nam ở nước ngoài thuộc BNG, nên không phải đáp án.','Sở Ngoại vụ TP.HCM thuộc BNG theo cơ cấu mới, nên không phải đáp án.'],
+['10 là số nhóm công nghệ, không phải số sản phẩm.','Con số không khớp; QĐ 21/2026 có 30 sản phẩm.','Con số không khớp; QĐ 21/2026 có 30 sản phẩm.'],
+['30/4/2026 là ngày ký, không phải ngày hiệu lực.','03/8/2026 là ngày NĐ 306/2026 có hiệu lực.','1/1/2026 không liên quan tới QĐ 21/2026 (đó là ngày Luật CN số có hiệu lực).'],
+['AI không thuộc nhóm robot và tự động hóa.','Nhóm an ninh mạng và lượng tử chứa công nghệ lượng tử, không chứa AI.','Chip bán dẫn là một nhóm riêng.'],
+['Con số không khớp; QĐ 198 có 37 ủy viên.','Con số không khớp; QĐ 198 có 37 ủy viên.','Con số không khớp; QĐ 198 có 37 ủy viên.'],
+['Chủ tịch Quốc hội là Phó Trưởng ban, không phải Phó Trưởng ban Thường trực.','Bộ trưởng Ngoại giao là ủy viên.','Thường trực Ban Bí thư là Phó Trưởng ban, không phải Phó Trưởng ban Thường trực.'],
+['3 tháng là nhịp họp của Thường trực Ban Chỉ đạo, không phải cả Ban.','Ban họp 6 tháng một lần, không phải 1 năm.','Không có quy định họp hằng tháng.'],
+['Đảo ngược: NQ 23 nâng kiều bào từ đối tượng thụ hưởng lên chủ thể tham gia.','\"Vận động, tập hợp\" là tư duy cũ (thời NQ 36) mà NQ 23 thay đổi.','Không phải định vị mới của NQ 23.'],
+['2,3 tỷ USD là kiều hối năm 2004, thời NQ 36.','Con số không khớp; năm 2025 là khoảng 17,7 tỷ USD.','Cao hơn thực tế; năm 2025 là khoảng 17,7 tỷ USD.'],
+['14% là mức hiện tại (2025), không phải mục tiêu 2030.','50% là mục tiêu năm 2045.','Thấp hơn mục tiêu; NQ 57 đặt tối thiểu 30% GDP vào năm 2030.'],
+['Ban Chỉ đạo quốc gia về HNQT được lập năm 2014 (QĐ 596).','Quỹ được lập năm 2003 (QĐ 195), không phải do NQ 07 thành lập.','Vụ Kinh tế BNG có từ năm 1974; NQ 07 không lập vụ mới.'],
+['CPTPP, RCEP là chuyện sau năm 2015.','VN đã vào ASEAN năm 1995, trước NQ 01.','EVFTA, UKVFTA có hiệu lực năm 2020–2021.'],
+['Không chỉ năm 2026; Luật còn được sửa đổi năm 2017 (Luật 19/2017/QH14).','NĐ 306 là nghị định về Bộ Ngoại giao, không sửa Luật.','Pháp lệnh 1993 có trước Luật 2009, không thể sửa Luật.'],
+['Bộ Công Thương quản lý thương mại, không chủ trì hoạt động kinh tế của CQĐD.','Bộ Kế hoạch và Đầu tư không được giao chủ trì.','Văn phòng Chính phủ không được giao chủ trì.'],
+['VN vào WTO năm 2007, trước NQ 50 (2019) 12 năm.','Ban Chỉ đạo quốc gia về HNQT được lập năm 2014 theo QĐ 596.','Văn bản thay NQ 36 là NQ 23 (2026).'],
+];
+function genHand2(h){return mk(h[0],h[1],h[2],h[3],5,XH2[HAND2.indexOf(h)])}
+function genHand(h){return mk(h[0],h[1],h[2],h[3],4,XH[HAND.indexOf(h)])}
+function buildDocQuiz(scope,n){
+  let gens=[];
+  const add=(arr,fn)=>arr.forEach(x=>gens.push(()=>fn(x)));
+  if(scope==='all'||scope==='0') add(F.filter(f=>f[4]===0),genDoc);
+  if(scope==='all'||scope==='1') add(F.filter(f=>f[4]===1),genDoc);
+  if(scope==='all'||scope==='2') add(F.filter(f=>f[4]===2),genDoc);
+  if(scope==='all'||scope==='3') {add(DH,genDH);add(DH,genDH);}
+  if(scope==='all'||scope==='4') add(HAND,genHand);
+  if(scope==='all'||scope==='5') add(HAND2,genHand2);
+  let out=[]; while(out.length<n){ for(const g of shuffle(gens)){ if(out.length>=n)break; out.push(g()); } if(!gens.length)break; }
+  return out;
+}
+function setupDocs(){
+  if(!gate())return;
+  app.innerHTML=`<h1>Quiz văn bản & Đại hội</h1><p class="sub">${F.length} văn bản · ${DH.length} kỳ Đại hội · ${HAND2.length} câu về nội dung chi tiết văn bản · ${HAND.length} câu "lần đầu", thực hiện, thay thế. Câu hỏi và phương án được trộn ngẫu nhiên mỗi lần làm.</p>
+  <div class="card"><div class="row" style="margin-bottom:14px"><select id="dsc" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+  <option value="all">Tất cả</option><option value="0">Văn bản của Đảng (NQ, CT, QĐ)</option><option value="1">Văn bản Nhà nước, Chính phủ (Luật, NĐ, NQ-CP, QĐ-TTg)</option><option value="2">Văn bản Bộ Ngoại giao</option><option value="3">Các kỳ Đại hội VI–XIV</option><option value="5">Nội dung chi tiết của nghị quyết, chỉ thị, nghị định, quyết định</option><option value="4">Thực hiện, thay thế, "lần đầu"</option></select>
+  <select id="dn" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option>20</option><option selected>30</option><option>50</option></select></div>
+  <div class="row"><button class="btn" onclick="startDocs()">Bắt đầu</button>${nWD()?`<button class="btn" onclick="startWrongDocs()">📌 Làm lại ${nWD()} câu sai</button>`:''}<button class="btn ghost" onclick="home()">Quay lại</button></div></div>
+  ${wrongDocsCard()}
+  <div class="card"><b>Bảng tra nhanh</b><table><tr><th>Văn bản</th><th>Ngày</th><th>Nội dung</th></tr>${F.map(f=>`<tr><td><b>${f[0]}</b>${f[1]?'<br><span class="muted">'+f[1]+'</span>':''}</td><td>${f[2]}</td><td>${f[3]}</td></tr>`).join('')}${DH.map(d=>`<tr><td><b>${d[0]}</b></td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join('')}</table></div>`;
+}
+function wrongDocsCard(){
+  const ks=Object.keys(wrongDocs); if(!ks.length) return '';
+  const rows=ks.sort((a,b)=>wrongDocs[b].miss-wrongDocs[a].miss).map(k=>{const o=wrongDocs[k];return `<tr><td>${o.q}<br><span class="muted">Đáp án: <b>${o.c}</b></span></td><td style="text-align:center">${o.miss}</td></tr>`}).join('');
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>📌 Câu đang sai (${ks.length})</b><button class="btn ghost" onclick="clearWrongDocs()">Xóa danh sách</button></div>
+  <p class="muted">Câu nào làm sai sẽ được lưu lại; làm đúng ở lượt làm lại thì tự động bỏ khỏi danh sách. Cột cuối là số lần đã sai.</p>
+  <table><tr><th>Câu hỏi</th><th>Sai</th></tr>${rows}</table></div>`;
+}
+function clearWrongDocs(){if(!confirmClear())return;wrongDocs={};saveWrongDocs();setupDocs()}
+function confirmClear(){const b=document.getElementById('clrok');if(b)return true;const c=document.querySelector('[onclick="clearWrongDocs()"]');if(c){c.outerHTML='<button class="btn ghost" id="clrok" onclick="clearWrongDocs()">Bấm lần nữa để xóa</button>'}return false}
+function startWrongDocs(){
+  const ks=Object.keys(wrongDocs); if(!ks.length) return;
+  const list=shuffle(ks).map(k=>{const o=wrongDocs[k];return mk(o.q,o.c,o.w,o.e,o.ch,o.xw)});
+  begin(list,'practice','Làm lại câu sai – Văn bản & Đại hội');
+}
+function startDocs(){const sc=document.getElementById('dsc').value,n=+document.getElementById('dn').value;begin(buildDocQuiz(sc,n),'practice','Quiz văn bản & Đại hội')}
+
+// ===== Ghi tên người vào quiz (bản web, gửi về Google Sheet) =====
+// Dán địa chỉ Web app của Google Apps Script vào giữa hai dấu nháy:
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzQgBA08WjFJgKabnA-DUG4odaUtCmzw-bmk7ISKILBSPbC89DvWO2cpR-ZDzCQWVb2sg/exec';
+let V={me:null,edit:false};
+try{const n=localStorage.getItem('ngkt_name');if(n)V.me={name:n}}catch(e){}
+function gate(){if(V.me)return true;home();setTimeout(()=>{const i=document.getElementById('vname');if(i)i.focus()},50);return false}
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){if(x==='text')e.textContent=a[x];else if(x.startsWith('on'))e[x]=a[x];else e.setAttribute(x,a[x])}k.forEach(c=>c&&e.append(c));return e};
+function logSheet(event,extra){
+  if(!SHEET_URL||!V.me)return;
+  const body=JSON.stringify({name:V.me.name,event,extra:extra||'',ua:navigator.userAgent.slice(0,120)});
+  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body})}catch(e){}
+}
+function logVisitOnce(){
+  let done=false;try{done=sessionStorage.getItem('ngkt_v')==='1'}catch(e){}
+  if(done||!V.me)return; logSheet('Vào quiz'); try{sessionStorage.setItem('ngkt_v','1')}catch(e){}
+}
+function saveName(){
+  const inp=document.getElementById('vname'); const name=(inp&&inp.value||'').trim().slice(0,60); if(!name)return;
+  const isNew=!V.me; V.me={name}; V.edit=false;
+  try{localStorage.setItem('ngkt_name',name)}catch(e){}
+  if(isNew){logSheet('Điền tên');try{sessionStorage.setItem('ngkt_v','1')}catch(e){}} else logSheet('Đổi tên');
+  renderVisit();
+}
+function renderVisit(){
+  const box=document.getElementById('visit'); if(!box)return; box.innerHTML='';
+  const m=document.getElementById('modes'); if(m)m.classList.toggle('locked',!V.me);
+  const card=el('div',{class:'card'});
+  if(!V.me||V.edit){
+    card.append(el('b',{text:V.me?'Đổi tên':'👋 Nhập tên để bắt đầu làm quiz'}),el('p',{class:'muted',text:'Quiz chỉ mở sau khi bạn điền tên.'}));
+    const inp=el('input',{id:'vname',maxlength:'60',placeholder:'Họ tên',style:'flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit'});
+    if(V.me)inp.value=V.me.name||'';
+    inp.onkeydown=e=>{if(e.key==='Enter')saveName()};
+    card.append(el('div',{class:'row'},inp,el('button',{class:'btn',text:'Lưu',onclick:saveName}),V.me?el('button',{class:'btn ghost',text:'Hủy',onclick:()=>{V.edit=false;renderVisit()}}):null));
+  }else{
+    const r=el('div',{class:'row',style:'justify-content:space-between;align-items:center'});
+    r.append(el('span',{text:'Xin chào, '+V.me.name}),el('button',{class:'btn ghost',text:'Đổi tên',onclick:()=>{V.edit=true;renderVisit()}}));
+    card.append(r);
+  }
+  box.append(card);
+}
+
+home();
+logVisitOnce();
+</script></body></html>
