@@ -609,7 +609,17 @@ function begin(list, mode, title){
   if(mode==='exam'){timer=setInterval(()=>{const e=document.getElementById('clk');if(e)e.textContent=clock()},1000)}
 }
 function startPractice(){const c=+document.getElementById('ch').value;let l=QS.filter(q=>c<0||q.ch==c);if(document.getElementById('rnd').checked)l=shuffle(l);begin(l,'practice',c<0?'Tất cả các chương':CH[c])}
-function startExam(){begin(shuffle(QS).slice(0,25),'exam','Thi thử 25 câu')}
+function pickExam(){
+  // 25 câu: mỗi chương ít nhất 1 câu, tối đa 3; ưu tiên câu chưa gặp ở 2 đề gần nhất
+  const recent=new Set(store.get('ngkt_recent',[]));
+  const fresh=a=>[...shuffle(a.filter(q=>!recent.has(q.n))),...shuffle(a.filter(q=>recent.has(q.n)))];
+  const chs=[...new Set(QS.map(q=>q.ch))], cnt={}, out=[];
+  chs.forEach(c=>{const q=fresh(QS.filter(x=>x.ch===c))[0];if(q){out.push(q);cnt[c]=1}});
+  for(const q of fresh(QS.filter(x=>!out.includes(x)))){if(out.length>=25)break;if((cnt[q.ch]||0)<3){out.push(q);cnt[q.ch]=(cnt[q.ch]||0)+1}}
+  store.set('ngkt_recent',[...out.map(q=>q.n),...[...recent]].slice(0,50));
+  return shuffle(out);
+}
+function startExam(){begin(pickExam(),'exam','Thi thử 25 câu')}
 function startWrong(){if(!wrong.size)return;begin(shuffle(QS.filter(q=>wrong.has(q.n))),'practice','Ôn câu làm sai')}
 function clock(){const s=Math.floor((Date.now()-S.start)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 const same=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
